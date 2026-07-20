@@ -40,8 +40,8 @@ export const uploadImage = async (request, reply) => {
     let outputFilename;
 
     try {
-      // Обрабатываем изображение с помощью sharp
-      let imageProcessor = sharp(buffer);
+      // Авто-поворот по EXIF, затем обработка (без аргумента rotate применяет ориентацию)
+      let imageProcessor = sharp(buffer).rotate();
       
       // Получаем метаданные изображения
       const metadata = await imageProcessor.metadata();
