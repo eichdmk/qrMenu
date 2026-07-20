@@ -5,14 +5,12 @@ export default defineConfig({
   plugins: [react()],
   
   build: {
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true, 
-        drop_debugger: true,
-      },
+    // esbuild — дефолт Vite: быстрее terser и не требует отдельной зависимости
+    minify: 'esbuild',
+    esbuild: {
+      drop: ['console', 'debugger'],
     },
-    
+
     rollupOptions: {
       output: {
         manualChunks: {
@@ -21,9 +19,8 @@ export default defineConfig({
         },
       },
     },
-    
+
     chunkSizeWarningLimit: 1000,
-    
     sourcemap: false,
   },
   
