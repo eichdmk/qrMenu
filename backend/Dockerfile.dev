@@ -1,0 +1,16 @@
+# Облегчённый образ только для локального стенда (docker-compose.dev.yml).
+# Без apt-пакетов: sharp ставится готовым бинарником (libvips внутри),
+# поэтому сборка занимает ~1 минуту вместо 10+.
+FROM node:20-bookworm-slim
+
+WORKDIR /usr/src/app
+
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+COPY backend/. .
+RUN chmod +x ./entrypoint.sh
+
+ENV PORT=3000
+EXPOSE 3000
+ENTRYPOINT ["./entrypoint.sh"]
