@@ -1,68 +1,90 @@
-import { memo, useCallback } from "react";
+import { memo, useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext";
 import { formatPrice } from "../../utils/format";
 import { getImageUrl } from "../../api/constants";
 import styles from "./MenuItemCard.module.css";
 
+const PLACEHOLDER = "/placeholder-food.jpg";
+
 const MenuItemCard = memo(({ item }) => {
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const [src, setSrc] = useState(() => getImageUrl(item.image_url));
+  const [loaded, setLoaded] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   const handleCardClick = useCallback(() => {
     navigate(`/${item.id}`);
   }, [navigate, item.id]);
 
-  const handleAddClick = useCallback((e) => {
-    e.stopPropagation();
-    addItem(item);
-  }, [addItem, item]);
+  const handleAddClick = useCallback(
+    (e) => {
+      e.stopPropagation();
+      addItem(item);
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1200);
+    },
+    [addItem, item]
+  );
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") handleCardClick();
+  };
 
   return (
-    <div className={`${styles.card} ${!item.available ? styles.unavailable : ''}`} onClick={handleCardClick}>
-      <div className={styles.imageWrapper}>
-        <img 
-          src={getImageUrl(item.image_url)} 
+    <article
+      className={`${styles.card} ${!item.available ? styles.unavailable : ""}`}
+      onClick={handleCardClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+    >
+      <div className={`${styles.imageWrapper} ${loaded ? styles.loaded : ""}`}>
+        {/* Размытая подложка из того же фото — фото показываем целиком, без обрезки */}
+        <img className={styles.backdrop} src={src} alt="" aria-hidden="true" />
+        <img
+          className={styles.photo}
+          src={src}
           alt={item.name}
           loading="lazy"
-          onError={(e) => {
-            e.target.src = "/placeholder-food.jpg";
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            if (src !== PLACEHOLDER) setSrc(PLACEHOLDER);
           }}
         />
         {!item.available && (
           <div className={styles.unavailableOverlay}>
-            <span>Недоступно</span>
+            <span>Нет в наличии</span>
           </div>
         )}
       </div>
-      
+
       <div className={styles.content}>
-        <div className={styles.header}>
-          <h3 className={styles.name}>{item.name}</h3>
-          <div className={styles.priceTag}>
-            <span className={styles.price}>{formatPrice(item.price)}</span>
-          </div>
-        </div>
-        
-        <p className={styles.description}>{item.description}</p>
-        
+        <h3 className={styles.name}>{item.name}</h3>
+        {item.description && <p className={styles.description}>{item.description}</p>}
+
         <div className={styles.footer}>
-          <button 
-            className={`${styles.addButton} ${!item.available ? styles.disabled : ''}`}
+          <span className={styles.price}>{formatPrice(item.price)}</span>
+          <button
+            type="button"
+            className={`${styles.addButton} ${justAdded ? styles.added : ""}`}
             onClick={handleAddClick}
             disabled={!item.available}
+            aria-label={item.available ? `Добавить «${item.name}» в корзину` : "Нет в наличии"}
           >
- 
-            <span className={styles.buttonText}>
-              {item.available ? "Добавить в корзину" : "Недоступно"}
-            </span>
+            {justAdded ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            )}
+            <span className={styles.buttonText}>{justAdded ? "В корзине" : "В корзину"}</span>
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 });
 
-MenuItemCard.displayName = 'MenuItemCard';
+MenuItemCard.displayName = "MenuItemCard";
 
 export default MenuItemCard;

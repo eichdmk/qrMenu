@@ -6,7 +6,7 @@
   z-index: 100;
   margin-bottom: 40px;
   border-radius: 30px;
-  background: var(--bg-main);
+  background: transparent;
 }
 
 .filterWrapper {
@@ -14,11 +14,13 @@
   gap: 10px;
   flex-wrap: nowrap;
   justify-content: flex-start;
-  padding: 12px 20px;
-  background: white;
-  border-radius: 50px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow);
+  padding: 8px;
+  background: rgba(255, 252, 246, 0.86);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
@@ -31,16 +33,6 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   
-  /* Градиентные тени для индикации прокрутки */
-  background-image: 
-    linear-gradient(to right, white 30%, rgba(255, 255, 255, 0)),
-    linear-gradient(to right, rgba(255, 255, 255, 0), white 70%),
-    linear-gradient(to right, rgba(15, 118, 110, 0.08), rgba(15, 118, 110, 0)),
-    linear-gradient(to left, rgba(15, 118, 110, 0.08), rgba(15, 118, 110, 0));
-  background-position: left center, right center, left center, right center;
-  background-repeat: no-repeat;
-  background-size: 40px 100%, 40px 100%, 10px 100%, 10px 100%;
-  background-attachment: local, local, scroll, scroll;
 }
 
 .filterWrapper::-webkit-scrollbar {
@@ -52,29 +44,31 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 18px;
-  background: white;
-  color: var(--text-secondary);
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--muted);
   border: 1px solid transparent;
-  border-radius: 50px;
-  font-weight: 500;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: 0.9rem;
-  transition: var(--transition);
+  letter-spacing: 0.01em;
+  transition: color 200ms ease, background 250ms ease, border-color 250ms ease;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   position: relative;
 }
 
 .filterButton:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
+  color: var(--text);
+  background: var(--gold-soft);
 }
 
 .filterButton.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
 }
 
 .buttonIcon {
@@ -82,7 +76,7 @@
 }
 
 .buttonText {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Responsive Design */

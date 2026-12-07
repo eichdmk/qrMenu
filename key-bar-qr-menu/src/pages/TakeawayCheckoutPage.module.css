@@ -34,8 +34,8 @@
     45deg,
     transparent,
     transparent 2px,
-    rgba(15, 118, 110, 0.04) 2px,
-    rgba(15, 118, 110, 0.04) 4px
+    rgba(142, 27, 36, 0.04) 2px,
+    rgba(142, 27, 36, 0.04) 4px
   );
   border-radius: 10px;
   pointer-events: none;
@@ -241,7 +241,7 @@
 .formInput:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 0 0 3px rgba(142, 27, 36, 0.15);
 }
 
 .formInput::placeholder {
@@ -265,7 +265,7 @@
 .formTextarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 0 0 3px rgba(142, 27, 36, 0.15);
 }
 
 .formTextarea::placeholder {
@@ -343,7 +343,7 @@
 .paymentOption {
   width: 100%;
   padding: 18px 22px;
-  border: 1px solid rgba(15, 118, 110, 0.18);
+  border: 1px solid rgba(142, 27, 36, 0.18);
   border-radius: 18px;
   background: #fff;
   text-align: left;
@@ -355,8 +355,8 @@
 }
 
 .paymentOption:hover:not(:disabled) {
-  border-color: rgba(15, 118, 110, 0.35);
-  box-shadow: 0 10px 25px rgba(15, 118, 110, 0.12);
+  border-color: rgba(142, 27, 36, 0.35);
+  box-shadow: 0 10px 25px rgba(142, 27, 36, 0.12);
   transform: translateY(-1px);
 }
 
@@ -366,9 +366,9 @@
 }
 
 .paymentOptionActive {
-  border-color: rgba(15, 118, 110, 0.6);
+  border-color: rgba(142, 27, 36, 0.6);
   background: linear-gradient(135deg, rgba(236, 253, 245, 0.9), rgba(209, 250, 229, 0.9));
-  box-shadow: 0 14px 28px rgba(15, 118, 110, 0.2);
+  box-shadow: 0 14px 28px rgba(142, 27, 36, 0.2);
 }
 
 .paymentOptionIcon {
@@ -378,7 +378,7 @@
   width: 56px;
   /* height: 56px; */
   border-radius: 16px;
-  background: rgba(15, 118, 110, 0.12);
+  background: rgba(142, 27, 36, 0.12);
   transition: transform 0.25s ease, background 0.25s ease;
 }
 
@@ -389,7 +389,7 @@
 
 .paymentOption:hover:not(:disabled) .paymentOptionIcon,
 .paymentOptionActive .paymentOptionIcon {
-  background: rgba(15, 118, 110, 0.2);
+  background: rgba(142, 27, 36, 0.2);
   transform: scale(1.02);
 }
 

@@ -20,25 +20,32 @@
    ======================================== */
 :root {
   /* Новая светлая палитра */
-  --bg: #fafaf8;
-  --surface: #f6f7f8;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --danger: #dc2626;
+  /* Премиальная тёплая палитра: айвори + бордо (в тон логотипа) + золото */
+  --bg: #f7f3ec;
+  --surface: #efe8dc;
+  --text: #1c1714;
+  --muted: #7a6f66;
+  --border: #e6dccd;
+  --accent: #8e1b24;
+  --accent-hover: #74141c;
+  --accent-soft: rgba(142, 27, 36, 0.08);
+  --gold: #b08d57;
+  --gold-soft: rgba(176, 141, 87, 0.14);
+  --danger: #b42318;
 
-  --radius-sm: 4px;
-  --radius: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
-  --shadow-md: 0 2px 4px rgba(17, 24, 39, 0.08);
-  --shadow-lg: 0 8px 16px rgba(17, 24, 39, 0.10);
-  --shadow-xl: 0 12px 24px rgba(17, 24, 39, 0.12);
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 1px 2px rgba(41, 28, 18, 0.05);
+  --shadow: 0 2px 10px rgba(41, 28, 18, 0.06);
+  --shadow-md: 0 8px 24px rgba(41, 28, 18, 0.08);
+  --shadow-lg: 0 18px 40px rgba(41, 28, 18, 0.12);
+  --shadow-xl: 0 28px 60px rgba(41, 28, 18, 0.16);
 
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition: 200ms ease;
@@ -62,14 +69,15 @@
   /* Совместимость со старыми токенами */
   --primary: var(--accent);
   --primary-dark: var(--accent-hover);
-  --primary-light: #13a39a;
-  --secondary: #e2e8f0;
-  --accent-light: #17a2a0;
+  --primary-light: #a8323c;
+  --secondary: #efe8dc;
+  --accent-light: #a8323c;
   --bg-main: var(--bg);
   --bg-secondary: var(--surface);
-  --bg-card: #ffffff;
+  --bg-card: #fffdf9;
+  --card-bg: var(--bg-card);
   --bg-dark: #0b0f14; /* не используем в светлой теме */
-  --bg-glass: rgba(255, 255, 255, 0.7);
+  --bg-glass: rgba(255, 252, 246, 0.78);
   --text-primary: var(--text);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
@@ -77,10 +85,10 @@
   --text-white: #ffffff;
   --border-color: var(--border);
   --border-light: var(--border);
-  --border-dark: #cbd5e1;
-  --gradient-primary: linear-gradient(135deg, rgba(15,118,110,0.12), rgba(17,94,89,0.12));
-  --gradient-secondary: linear-gradient(135deg, rgba(246,247,248,1), rgba(230,234,239,1));
-  --gradient-accent: linear-gradient(135deg, rgba(15,118,110,0.16), rgba(17,94,89,0.16));
+  --border-dark: #d6c8b4;
+  --gradient-primary: linear-gradient(135deg, rgba(142,27,36,0.10), rgba(176,141,87,0.10));
+  --gradient-secondary: linear-gradient(135deg, #f7f3ec, #efe8dc);
+  --gradient-accent: linear-gradient(135deg, rgba(142,27,36,0.14), rgba(176,141,87,0.14));
   --gradient-success: linear-gradient(135deg, #a3d9a5, #cdeece);
   --gradient-danger: linear-gradient(135deg, #f4a6a6, #f8c2c2);
 }
@@ -98,12 +106,11 @@ html {
 body {
   /* background: linear-gradient(135deg, #faf7f2, #f5ebe0); */
   background: 
-    linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)),
+    linear-gradient(rgba(247, 243, 236, 0.9), rgba(247, 243, 236, 0.94)),
     url('/tomato-bruschetta.png') center/cover no-repeat;
   background-attachment: fixed;
 
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 
-               'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
   color: var(--text-primary);
@@ -117,8 +124,10 @@ body {
    ======================================== */
 
 h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
   color: var(--text-primary);
   margin-bottom: 0.5em;
 }
@@ -193,7 +202,7 @@ button:disabled,
 .btn--secondary:hover,
 .btn.outline:hover,
 .cta.outline:hover {
-  background: rgba(15, 118, 110, 0.08);
+  background: rgba(142, 27, 36, 0.08);
 }
 
 /* ========================================

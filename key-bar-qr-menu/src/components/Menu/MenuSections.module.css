@@ -11,19 +11,34 @@
 
 .sectionTitle {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 20px;
-  font-size: 1.6rem;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text);
   letter-spacing: -0.01em;
 }
 
+/* Тонкая золотая линия после названия категории */
+.sectionTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, rgba(176, 141, 87, 0.55), transparent);
+}
+
 .sectionCount {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  order: 1;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  padding: 4px 10px;
+  border: 1px solid rgba(176, 141, 87, 0.4);
+  border-radius: 999px;
 }
 
 .empty {
@@ -49,7 +64,8 @@
   }
 
   .sectionTitle {
-    font-size: 1.35rem;
-    margin-bottom: 14px;
+    font-size: 1.75rem;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 }
