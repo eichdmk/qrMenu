@@ -11,7 +11,7 @@ export const authenticateToken = async (request, reply) => {
       return reply.status(401).send({ message: 'Нет токена, доступ запрещен' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     request.user = decoded;
   } catch (err) {
     return reply.status(403).send({ message: 'Неверный токен' });
@@ -19,7 +19,7 @@ export const authenticateToken = async (request, reply) => {
 };
 
 export const isAdmin = async (request, reply) => {
-  if (request.user.role !== 'admin') {
+  if (request.user?.role !== 'admin') {
     return reply.status(403).send({ message: 'Нет прав администратора' });
   }
 };

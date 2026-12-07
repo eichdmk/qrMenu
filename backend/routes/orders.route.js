@@ -1,4 +1,5 @@
 import { authenticateToken, isAdmin } from '../middleware/auth.js';
+import { rateLimit } from '../utils/rateLimit.js';
 import {
   getAllOrders,
   createOrder,
@@ -14,7 +15,11 @@ export default async function ordersRoutes(fastify, options) {
   fastify.get('/', { preHandler: [authenticateToken, isAdmin] }, getAllOrders);
 
   // Создать заказ — клиент
-  fastify.post('/', createOrder);
+  fastify.post(
+    '/',
+    { preHandler: rateLimit({ name: 'order', max: 15, windowMs: 10 * 60_000, message: 'Слишком много заказов подряд. Попробуйте через несколько минут.' }) },
+    createOrder
+  );
 
   // Публичная сводка заказа
   fastify.get('/summary/:orderId', getOrderSummaryPublic);

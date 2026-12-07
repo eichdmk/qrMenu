@@ -139,7 +139,7 @@ export const createMenuItem = async (request, reply) => {
       available = body.available;
 
       if (data) {
-        const filename = `${Date.now()}-${data.filename}`;
+        const filename = `${Date.now()}-${path.basename(data.filename || 'image').replace(/[^\w.\-]/g, '_')}`;
         const filepath = path.join(uploadDir, filename);
         const writeStream = fs.createWriteStream(filepath);
         await data.file.pipeTo(writeStream);
@@ -196,7 +196,7 @@ export const updateMenuItem = async (request, reply) => {
           const oldPath = path.join(__dirname, '../', image_url);
           if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
         }
-        const filename = `${Date.now()}-${data.filename}`;
+        const filename = `${Date.now()}-${path.basename(data.filename || 'image').replace(/[^\w.\-]/g, '_')}`;
         const filepath = path.join(uploadDir, filename);
         const writeStream = fs.createWriteStream(filepath);
         await data.file.pipeTo(writeStream);

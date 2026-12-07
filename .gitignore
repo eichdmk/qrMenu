@@ -107,3 +107,9 @@ build/
 # Temporary folders
 tmp/
 temp/
+# TLS-ключи и сертификаты (генерируются на сервере)
+infra/certs/*.key
+infra/certs/*.crt
+infra/certs/*.pem
+infra/certs_old/
+*.bak

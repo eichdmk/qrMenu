@@ -15,6 +15,7 @@ import uploadRoutes from './routes/uploads.route.js';
 import categoriesRoutes from './routes/categories.route.js';
 import authRoutes from './routes/auth.route.js'; 
 import paymentsRoutes from './routes/payments.route.js';
+import { hit } from './utils/rateLimit.js';
 
 dotenv.config();
 
@@ -23,6 +24,32 @@ const __dirname = path.dirname(__filename);
 
 const fastify = Fastify({
   logger: false,
+  // За nginx: берём реальный IP клиента из X-Forwarded-For
+  trustProxy: true,
+  bodyLimit: 1024 * 1024,
+});
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.warn('[Security] JWT_SECRET не задан или короче 32 символов — задайте длинный случайный секрет в backend/.env');
+}
+
+// Глобальный лимит: 300 запросов в минуту с одного IP на API
+fastify.addHook('onRequest', async (request, reply) => {
+  if (!request.url.startsWith('/api/')) return;
+  if (request.url.startsWith('/api/orders/stream')) return;
+  const { limited, retryAfter } = hit(`global:${request.ip}`, 300, 60_000);
+  if (limited) {
+    reply.header('Retry-After', retryAfter);
+    return reply.status(429).send({ message: 'Слишком много запросов. Попробуйте чуть позже.' });
+  }
+});
+
+// Базовые защитные заголовки для ответов API
+fastify.addHook('onSend', async (request, reply, payload) => {
+  reply.header('X-Content-Type-Options', 'nosniff');
+  reply.header('X-Frame-Options', 'SAMEORIGIN');
+  reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  return payload;
 });
 
 await fastify.register(fastifyRawBody, {
@@ -32,8 +59,24 @@ await fastify.register(fastifyRawBody, {
   runFirst: true,
 });
 
+// CORS: только наш сайт (+ localhost для разработки). Список можно расширить через CORS_ORIGINS=a,b
+const allowedOrigins = [
+  process.env.APP_BASE_URL,
+  ...(process.env.CORS_ORIGINS || '').split(','),
+]
+  .map((o) => (o || '').trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 await fastify.register(import('@fastify/cors'), {
-  origin: true
+  origin: (origin, cb) => {
+    // Запросы без Origin (тот же сайт через nginx, curl, вебхуки) пропускаем
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return cb(null, true);
+    }
+    if (!allowedOrigins.length) return cb(null, true); // APP_BASE_URL не задан — не ломаем сайт
+    return cb(null, false);
+  },
 });
 
 await fastify.register(import('@fastify/static'), {

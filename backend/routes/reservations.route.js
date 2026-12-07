@@ -1,4 +1,5 @@
 import { authenticateToken, isAdmin } from '../middleware/auth.js';
+import { rateLimit } from '../utils/rateLimit.js';
 import {
   getAllReservations,
   getReservationById,
@@ -18,7 +19,11 @@ export default async function reservationsRoutes(fastify, options) {
   // Получить бронь по ID  админ
   fastify.get('/:id', { preHandler: [authenticateToken, isAdmin] }, getReservationById);
 
-  fastify.post('/', createReservation);
+  fastify.post(
+    '/',
+    { preHandler: rateLimit({ name: 'reservation', max: 10, windowMs: 10 * 60_000, message: 'Слишком много бронирований подряд. Попробуйте позже.' }) },
+    createReservation
+  );
 
   // Обновить бронь  админ
   fastify.put('/:id', { preHandler: [authenticateToken, isAdmin] }, updateReservation);

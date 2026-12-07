@@ -3,24 +3,46 @@ map $http_upgrade $connection_upgrade {
   '' keep-alive;
 }
 
+# ---- Лимиты запросов (на уровне nginx, до бэкенда) ----
+# API: в среднем 10 запросов/с с одного IP, всплески до 40
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+# Вход в админку: 5 попыток в минуту с одного IP
+limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+# Не больше 30 одновременных соединений с одного IP
+limit_conn_zone $binary_remote_addr zone=perip:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+server_tokens off;
+
+gzip on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_proxied any;
+gzip_vary on;
+gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
 server {
   listen 80;
   listen [::]:80;
   server_name ${SERVER_NAME};
 
+  # Проверка Let's Encrypt остаётся на http
   location /.well-known/acme-challenge/ {
     root ${ACME_CHALLENGE_ROOT};
     try_files $uri =404;
   }
 
+  # Всё остальное — на https
   location / {
-    try_files $uri $uri/ /index.html;
+    return 301 https://$host$request_uri;
   }
 }
 
 server {
-  listen 443 ssl http2;
-  listen [::]:443 ssl http2;
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
   server_name ${SERVER_NAME};
 
   ssl_certificate ${SSL_CERT_PATH};
@@ -33,23 +55,56 @@ server {
   ssl_ciphers HIGH:!aNULL:!MD5;
   ssl_prefer_server_ciphers off;
 
+  # ---- Заголовки безопасности ----
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
   add_header X-Frame-Options SAMEORIGIN always;
   add_header X-Content-Type-Options nosniff always;
-  add_header Referrer-Policy strict-origin-when-cross-origin;
-  add_header X-XSS-Protection "1; mode=block" always;
-  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+  add_header Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" always;
 
   client_max_body_size 25m;
+  client_body_timeout 15s;
+  client_header_timeout 15s;
+  limit_conn perip 30;
 
   root /usr/share/nginx/html;
   index index.html;
 
+  # Вход в админку — строгий лимит против перебора пароля
+  location = /api/auth/login {
+    limit_req zone=login burst=3 nodelay;
+    proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/api/auth/login;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  # Поток новых заказов (SSE) — без буферизации и с долгим таймаутом
+  location = /api/orders/stream {
+    proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/api/orders/stream$is_args$args;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection '';
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 1h;
+    access_log off; # в URL токен администратора — не пишем его в логи
+  }
+
   location /api/ {
+    limit_req zone=api burst=40 nodelay;
     proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/api/;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    # Подменяем, а не дописываем: клиент не может подделать свой IP для лимитов бэкенда
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
@@ -58,16 +113,28 @@ server {
   }
 
   location /uploads/ {
+    limit_req zone=api burst=80 nodelay;
     proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/uploads/;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto https;
+    expires 30d;
+  }
+
+  # Собранные Vite-файлы с хэшем в имени — кэшируем надолго
+  location /assets/ {
+    expires 1y;
+    try_files $uri =404;
+  }
+
+  # Служебные файлы не отдаём
+  location ~ /\.(?!well-known) {
+    deny all;
   }
 
   location / {
     try_files $uri $uri/ /index.html;
   }
 }
-

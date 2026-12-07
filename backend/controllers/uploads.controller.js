@@ -26,7 +26,10 @@ export const uploadImage = async (request, reply) => {
     const buffer = await data.toBuffer();
     const originalFilename = data.filename;
     const fileExtension = path.extname(originalFilename).toLowerCase();
-    const baseFilename = path.basename(originalFilename, fileExtension);
+    const baseFilename = path
+      .basename(originalFilename, fileExtension)
+      .replace(/[^\w\-]/g, '_')
+      .slice(0, 60) || 'image';
     
     // Определяем формат для сохранения
     const isImage = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fileExtension);
@@ -105,14 +108,9 @@ export const uploadImage = async (request, reply) => {
         savings_percent: parseFloat(savings)
       });
     } catch (optimizationError) {
-      // Если оптимизация не удалась, сохраняем оригинал
-      console.warn('Ошибка оптимизации, сохраняем оригинал:', optimizationError.message);
-      const timestamp = Date.now();
-      outputFilename = `${timestamp}-${originalFilename}`;
-      const filepath = path.join(uploadDir, outputFilename);
-      await fs.promises.writeFile(filepath, buffer);
-      
-      return reply.status(201).send({ image_url: `/uploads/${outputFilename}` });
+      // Файл не удалось прочитать как изображение — не сохраняем его как есть
+      console.warn('Не удалось обработать изображение:', optimizationError.message);
+      return reply.status(400).send({ message: 'Файл повреждён или не является изображением' });
     }
   } catch (err) {
     console.error('Ошибка при загрузке файла:', err);
@@ -124,6 +122,10 @@ export const uploadImage = async (request, reply) => {
 export const deleteImage = async (request, reply) => {
   try {
     const { filename } = request.params;
+    // Только имя файла внутри uploads — никаких ../
+    if (!filename || filename !== path.basename(filename) || filename.startsWith('.')) {
+      return reply.status(400).send({ message: 'Некорректное имя файла' });
+    }
     const filePath = path.join(uploadDir, filename);
 
     if (!fs.existsSync(filePath)) {

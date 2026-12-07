@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import pool from '../db.js';
 import { cleanupOldOrders } from '../utils/cleanupOrders.js';
 import { createYooKassaPayment, isYooKassaConfigured } from '../services/yookassa.js';
@@ -127,9 +128,25 @@ export const createOrder = async (request, reply) => {
     return reply.status(400).send({ message: 'Недопустимый способ оплаты' });
   }
 
-  const normalizedDeliveryFee = Number.parseFloat(delivery_fee || 0);
-  if (Number.isNaN(normalizedDeliveryFee) || normalizedDeliveryFee < 0) {
-    return reply.status(400).send({ message: 'Некорректная стоимость доставки' });
+  // Стоимость доставки определяет сервер, а не клиент
+  const normalizedDeliveryFee =
+    order_type === 'delivery' ? Number.parseFloat(process.env.DELIVERY_FEE ?? '200') || 0 : 0;
+
+  if (items.length > 50) {
+    return reply.status(400).send({ message: 'Слишком много позиций в заказе' });
+  }
+
+  const tooLong = (v, max) => v != null && String(v).length > max;
+  if (
+    tooLong(customer_name, 100) ||
+    tooLong(customer_phone, 32) ||
+    tooLong(comment, 1000) ||
+    tooLong(delivery_address, 500)
+  ) {
+    return reply.status(400).send({ message: 'Слишком длинные данные в заказе' });
+  }
+  if ((order_type === 'takeaway' || order_type === 'delivery') && (!customer_name || !customer_phone)) {
+    return reply.status(400).send({ message: 'Укажите имя и телефон' });
   }
 
   const initialPaymentMetadata =
@@ -141,31 +158,56 @@ export const createOrder = async (request, reply) => {
   try {
     normalizedItems = items.map((item) => {
       const quantity = Number.parseInt(item.quantity, 10);
-      const unitPrice = Number.parseFloat(item.unit_price ?? item.unitPrice ?? item.price);
-      const menuItemId = item.menu_item_id ?? item.menuItemId ?? item.id;
+      const menuItemId = Number.parseInt(item.menu_item_id ?? item.menuItemId ?? item.id, 10);
 
-      if (!menuItemId) {
+      if (!Number.isInteger(menuItemId) || menuItemId <= 0) {
         throw new Error('Не указано блюдо для позиции заказа');
       }
 
-      if (Number.isNaN(quantity) || quantity <= 0) {
+      if (Number.isNaN(quantity) || quantity <= 0 || quantity > 99) {
         throw new Error('Некорректное количество для позиции заказа');
       }
-      if (Number.isNaN(unitPrice) || unitPrice < 0) {
-        throw new Error('Некорректная цена для позиции заказа');
+
+      const itemComment = item.item_comment ?? item.comment ?? null;
+      if (itemComment != null && String(itemComment).length > 300) {
+        throw new Error('Слишком длинный комментарий к позиции');
       }
 
+      // Цену клиента игнорируем — подставим актуальную из базы ниже
       return {
         menu_item_id: menuItemId,
         quantity,
-        unit_price: unitPrice,
-        item_comment: item.item_comment ?? item.comment ?? null,
+        unit_price: 0,
+        item_comment: itemComment,
       };
     });
   } catch (validationError) {
     return reply.status(400).send({
       message: validationError.message || 'Некорректные данные по позициям заказа',
     });
+  }
+
+  // Актуальные цены и наличие — только из базы
+  try {
+    const ids = [...new Set(normalizedItems.map((i) => i.menu_item_id))];
+    const priceResult = await pool.query(
+      'SELECT id, price, available FROM menu_items WHERE id = ANY($1::int[])',
+      [ids]
+    );
+    const byId = new Map(priceResult.rows.map((r) => [r.id, r]));
+    for (const item of normalizedItems) {
+      const menuItem = byId.get(item.menu_item_id);
+      if (!menuItem) {
+        return reply.status(400).send({ message: 'Одно из блюд больше не доступно в меню. Обновите страницу.' });
+      }
+      if (menuItem.available === false) {
+        return reply.status(400).send({ message: 'Одно из блюд сейчас нет в наличии. Уберите его из корзины.' });
+      }
+      item.unit_price = Number.parseFloat(menuItem.price);
+    }
+  } catch (err) {
+    console.error('Error loading menu prices:', err);
+    return reply.status(500).send({ message: 'Не удалось проверить цены. Попробуйте ещё раз.' });
   }
 
   let totalAmount = normalizedItems.reduce(
@@ -185,8 +227,21 @@ export const createOrder = async (request, reply) => {
     request.headers?.origin ||
     (request.headers?.host ? `https://${request.headers.host}` : null);
 
+  // Возвращаем покупателя только на наш сайт (защита от открытого редиректа)
+  const isOwnUrl = (url) => {
+    try {
+      const target = new URL(url);
+      const own = [process.env.APP_BASE_URL, process.env.YOOKASSA_RETURN_URL]
+        .filter(Boolean)
+        .map((u) => new URL(u).host);
+      return own.length === 0 ? true : own.includes(target.host);
+    } catch {
+      return false;
+    }
+  };
+
   const paymentReturnUrl =
-    payment_return_url ||
+    (payment_return_url && isOwnUrl(payment_return_url) ? payment_return_url : null) ||
     process.env.YOOKASSA_RETURN_URL ||
     (defaultBaseUrl ? `${defaultBaseUrl.replace(/\/$/, '')}/payment/result` : 'https://example.com/payment/result');
 
@@ -477,12 +532,33 @@ export const getOrderSummaryPublic = async (request, reply) => {
 let connectedClients = [];
 let latestOrderId = null;
 
+const MAX_STREAM_CLIENTS = 20;
+
 export const streamOrders = async (request, reply) => {
+  // Поток содержит персональные данные клиентов — только для администратора.
+  // EventSource не умеет слать заголовки, поэтому токен принимаем и из ?token=
+  const headerToken = request.headers.authorization?.split(' ')[1];
+  const token = headerToken || request.query?.token;
+  try {
+    const decoded = jwt.verify(token || '', process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (decoded.role !== 'admin') throw new Error('not admin');
+  } catch {
+    return reply.status(401).send({ message: 'Нет доступа' });
+  }
+
+  if (connectedClients.length >= MAX_STREAM_CLIENTS) {
+    return reply.status(503).send({ message: 'Слишком много подключений' });
+  }
+
+  const requestOrigin = request.headers.origin;
   reply.raw.setHeader('Content-Type', 'text/event-stream');
   reply.raw.setHeader('Cache-Control', 'no-cache');
   reply.raw.setHeader('Connection', 'keep-alive');
-  reply.raw.setHeader('Access-Control-Allow-Origin', '*');
-  reply.raw.setHeader('Access-Control-Allow-Headers', 'Cache-Control');
+  reply.raw.setHeader('X-Accel-Buffering', 'no');
+  if (requestOrigin) {
+    reply.raw.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    reply.raw.setHeader('Vary', 'Origin');
+  }
 
   try {
     const lastOrderResult = await pool.query(

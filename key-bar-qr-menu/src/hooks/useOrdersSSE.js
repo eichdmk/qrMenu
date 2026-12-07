@@ -100,7 +100,9 @@ export const useOrdersSSE = () => {
   const connectToSSE = () => {
     try {
       const streamBase = API_BASE_URL.replace(/\/$/, "");
-      const eventSource = new EventSource(`${streamBase}/orders/stream`);
+      // Поток заказов доступен только администратору — передаём токен
+      const token = localStorage.getItem("token") || "";
+      const eventSource = new EventSource(`${streamBase}/orders/stream?token=${encodeURIComponent(token)}`);
       
       eventSource.onopen = () => {
         console.log('SSE connected');
