@@ -771,3 +771,147 @@
     font-size: 0.72rem;
   }
 }
+
+
+/* ===== Состояния страницы: загрузка / не найден / заказ принят ===== */
+.stateScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: calc(100vh - 80px);
+  padding: 32px 20px;
+}
+
+.stateCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(460px, 100%);
+  padding: 44px 32px 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  animation: stateRise 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.stateIconSuccess {
+  background: var(--text);
+  color: var(--gold);
+  box-shadow: 0 0 0 10px var(--gold-soft);
+}
+
+.stateKicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.stateTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.stateOrder {
+  padding: 4px 16px;
+  border: 1px solid rgba(176, 141, 87, 0.45);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stateText {
+  margin: 4px 0 0;
+  max-width: 360px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stateActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.statePrimary,
+.stateSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 999px;
+  font: 600 1rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.statePrimary {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(142, 27, 36, 0.24);
+}
+
+.statePrimary:hover {
+  background: var(--accent-hover);
+  color: #fff;
+}
+
+.stateSecondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+.stateSecondary:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.stateLoader {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.stateHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@keyframes stateRise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

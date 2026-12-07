@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useMenuSections } from "../hooks/useMenuSections";
 import { useCategoryScrollSpy } from "../hooks/useCategoryScrollSpy";
 import MenuSections from "../components/Menu/MenuSections";
@@ -35,7 +35,7 @@ function QRTablePage() {
         const response = await tablesAPI.getByToken(token);
         setTable(response.data);
       } catch (error) {
-        toast.error("Неверный QR-код столика");
+        // Экран «Столик не найден» сам всё объясняет — без всплывающего уведомления
       } finally {
         setTableLoading(false);
       }
@@ -65,7 +65,6 @@ function QRTablePage() {
       setOrderPlaced(true);
       clearCart();
       sessionStorage.clear();
-      toast.success("Заказ принят!");
     } catch (error) {
       console.error('Order error:', error);
       toast.error("Ошибка при оформлении заказа");
@@ -74,25 +73,38 @@ function QRTablePage() {
 
   if (loading) {
     return (
-      <div className={styles.loading}>
-        <div className={styles.loadingContent}>
-          <div className={styles.spinner}></div>
-          <h3>Загрузка меню...</h3>
-          <p>Подготавливаем для вас лучшие блюда</p>
-        </div>
+      <div className={styles.stateScreen}>
+        <div className={styles.stateLoader} aria-label="Загрузка" />
+        <p className={styles.stateHint}>Открываем меню столика…</p>
       </div>
     );
   }
 
   if (!table) {
     return (
-      <div className={styles.error}>
-        <div className={styles.errorContent}>
-          <h2>Столик не найден</h2>
-          <p>Проверьте правильность QR-кода или обратитесь к официанту</p>
-          <button className={styles.retryButton}>
-            Попробовать снова
-          </button>
+      <div className={styles.stateScreen}>
+        <div className={styles.stateCard}>
+          <span className={styles.stateIcon} aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <path d="M14 14h3M14 17.5h1.5M20.5 14v.01M17.5 20.5h3.5v-3" />
+            </svg>
+          </span>
+          <span className={styles.stateKicker}>QR-код не сработал</span>
+          <h2 className={styles.stateTitle}>Столик не найден</h2>
+          <p className={styles.stateText}>
+            Возможно, код повреждён или устарел. Отсканируйте его ещё раз или позовите официанта — он поможет с заказом.
+          </p>
+          <div className={styles.stateActions}>
+            <button type="button" className={styles.statePrimary} onClick={() => window.location.reload()}>
+              Попробовать снова
+            </button>
+            <Link to="/" className={styles.stateSecondary}>
+              Посмотреть меню
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -100,34 +112,29 @@ function QRTablePage() {
 
   if (orderPlaced) {
     return (
-      <div className={styles.success}>
-        <div className={styles.successContent}>
-          <div className={styles.successIcon}>✓</div>
-          <div className={styles.headerSection}>
-            <h2 className={styles.successTitle}>Заказ принят!</h2>
-            {orderId && (
-              <div className={styles.orderNumber}>
-                <span className={styles.orderNumberLabel}>№</span>
-                <span className={styles.orderNumberValue}>{orderId}</span>
-              </div>
-            )}
+      <div className={styles.stateScreen}>
+        <div className={styles.stateCard}>
+          <span className={`${styles.stateIcon} ${styles.stateIconSuccess}`} aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <span className={styles.stateKicker}>Столик {table.name}</span>
+          <h2 className={styles.stateTitle}>Заказ принят</h2>
+          {orderId && <span className={styles.stateOrder}>№{orderId}</span>}
+          <p className={styles.stateText}>Кухня уже получила заказ. Официант принесёт его к вашему столу.</p>
+          <div className={styles.stateActions}>
+            <button
+              type="button"
+              className={styles.statePrimary}
+              onClick={() => {
+                setOrderPlaced(false);
+                setOrderId(null);
+              }}
+            >
+              Заказать ещё
+            </button>
           </div>
-          <p className={styles.successText}>Официант скоро подойдет к вашему столику</p>
-          <div className={styles.tableInfo}>
-            <div className={styles.infoContent}>
-              <span className={styles.infoLabel}>Столик</span>
-              <span className={styles.infoValue}>№{table.name}</span>
-            </div>
-          </div>
-          <button
-            className={styles.newOrderButton}
-            onClick={() => {
-              setOrderPlaced(false);
-              setOrderId(null);
-            }}
-          >
-            Сделать новый заказ
-          </button>
         </div>
       </div>
     );
