@@ -151,6 +151,13 @@
   border-top: 1px solid var(--border);
 }
 
+/* Сразу после списка позиций линия уже есть — вторую не рисуем */
+.items + .total:last-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 .total:last-child .totalLabel {
   color: var(--text);
   font-weight: 600;

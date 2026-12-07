@@ -13,3 +13,4 @@ key-bar-qr-menu/public/uploads
 *.local
 *.env
 
+backend/.env.dev

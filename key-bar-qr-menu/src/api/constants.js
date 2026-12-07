@@ -24,5 +24,6 @@ export const STATIC_BASE_URL = resolveStaticBaseUrl();
 
 export const getImageUrl = (imagePath) => {
   if (!imagePath) return "/placeholder-dish.svg";
+  if (/^https?:\/\//.test(imagePath)) return imagePath; // абсолютная ссылка (локальный стенд)
   return `${STATIC_BASE_URL}${imagePath}`;
 };

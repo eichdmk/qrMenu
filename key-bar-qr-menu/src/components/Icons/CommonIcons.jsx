@@ -90,22 +90,18 @@ export const TrashIcon = ({ size = 20, color = 'currentColor' }) => (
   </svg>
 );
 
-export const CashIcon = ({ size = 28, primary = '#0f766e', secondary = '#bbf7d0' }) => (
-  <svg width={size} height={size * 0.75} viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1.5" y="4.5" width="29" height="15" rx="3" fill={secondary} stroke={primary} strokeWidth="1.5"/>
-    <rect x="6" y="7.5" width="20" height="9" rx="2.5" stroke={primary} strokeOpacity="0.6" strokeWidth="1.2"/>
-    <circle cx="16" cy="12" r="3.2" stroke={primary} strokeWidth="1.4" fill="white" fillOpacity="0.7"/>
-    <path d="M12.5 4.5L9 1.5" stroke={primary} strokeWidth="1.2" strokeLinecap="round"/>
-    <path d="M19.5 19.5L23 22.5" stroke={primary} strokeWidth="1.2" strokeLinecap="round"/>
+// Линейные иконки в цвет текста (currentColor) — подстраиваются под тему
+export const CashIcon = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <circle cx="12" cy="12" r="2.6" />
+    <path d="M6 9.5v.01M18 14.5v.01" />
   </svg>
 );
 
-export const CardIcon = ({ size = 28, primary = '#0f766e', secondary = '#cffafe' }) => (
-  <svg width={size} height={size * 0.7} viewBox="0 0 32 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1.5" y="3" width="29" height="17" rx="3.5" fill={secondary} stroke={primary} strokeWidth="1.5"/>
-    <rect x="3.5" y="8" width="25" height="3" fill={primary} fillOpacity="0.25" rx="1.2"/>
-    <rect x="18" y="14" width="7.5" height="3.5" rx="1.2" fill="#0ea5e9" fillOpacity="0.6"/>
-    <rect x="8.5" y="14" width="7" height="3.5" rx="1.2" fill="#38bdf8" fillOpacity="0.45"/>
-    <circle cx="11" cy="7" r="1" fill={primary} fillOpacity="0.8"/>
+export const CardIcon = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+    <path d="M2.5 9.5h19M6.5 15h3" />
   </svg>
 );

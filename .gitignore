@@ -113,3 +113,6 @@ infra/certs/*.crt
 infra/certs/*.pem
 infra/certs_old/
 *.bak
+
+# Локальный стенд
+backend/.env.dev
