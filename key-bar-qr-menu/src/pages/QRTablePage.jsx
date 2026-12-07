@@ -136,34 +136,21 @@ function QRTablePage() {
   return (
     <div className={styles.menuPage}>
       <div className={styles.container} id="menu">
-        {/* Header */}
-        <div className={styles.header}>
-          <div className={styles.headerContent}>
-            <div className={styles.tableInfo}>
-
-              <div className={styles.tableDetails}>
-                <h1 className={styles.tableTitle}>
-                  <span className={styles.tableNumber}>{table.name}</span>
-                </h1>
-                <p className={styles.tableSubtitle}>
-                  Сделайте заказ прямо со своего смартфона
-                </p>
-              </div>
-            </div>
-            <div className={styles.qrInfo}>
-              <span className={styles.qrText}>QR Меню</span>
-            </div>
+        {/* Шапка: какой это столик и как заказать */}
+        <header className={styles.tableHero}>
+          <div className={styles.heroText}>
+            <span className={styles.heroKicker}>Key Bar · заказ за столом</span>
+            <h1 className={styles.heroTitle}>Столик {table.name}</h1>
+            <p className={styles.heroSubtitle}>
+              Выберите блюда и отправьте заказ — он сразу уйдёт на кухню, а мы принесём его к вашему столу.
+            </p>
           </div>
-        </div>
-
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>
-            Наше меню
-          </h2>
-          <p className={styles.sectionSubtitle}>
-            Выберите понравившиеся блюда и добавьте в корзину
-          </p>
-        </div>
+          <ol className={styles.heroSteps}>
+            <li>Выберите блюда</li>
+            <li>Отправьте заказ</li>
+            <li>Ждите за столом</li>
+          </ol>
+        </header>
 
         <CategoryFilter
           categories={sections}

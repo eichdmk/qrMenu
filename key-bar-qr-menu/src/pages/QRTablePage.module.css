@@ -652,3 +652,122 @@
     gap: 15px;
   }
 }
+
+/* ===== Шапка страницы столика ===== */
+.tableHero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin: 8px 0 32px;
+  padding: 36px 40px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(600px 300px at 100% 0%, rgba(176, 141, 87, 0.28), transparent 70%),
+    #1c1714;
+  color: #f7f3ec;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.heroKicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f7f3ec;
+}
+
+.heroSubtitle {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(247, 243, 236, 0.7);
+}
+
+.heroSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  flex-shrink: 0;
+}
+
+.heroSteps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(247, 243, 236, 0.9);
+}
+
+.heroSteps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(176, 141, 87, 0.6);
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .tableHero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 0 0 24px;
+    padding: 26px 22px;
+  }
+
+  .heroTitle {
+    font-size: 2.6rem;
+  }
+
+  .heroSubtitle {
+    font-size: 0.92rem;
+  }
+
+  .heroSteps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .heroSteps li {
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+
+  .heroSteps li::before {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+}
