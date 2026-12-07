@@ -16,7 +16,7 @@ import styles from "./QRTablePage.module.css";
 function QRTablePage() {
   const { token } = useParams();
   const { clearCart } = useCart();
-  const { sections, loading: menuLoading } = useMenuSections();
+  const { sections, loading: menuLoading, error, refetch } = useMenuSections();
   const { activeId, scrollToSection } = useCategoryScrollSpy(
     useMemo(() => sections.map((s) => s.id), [sections])
   );
@@ -174,6 +174,8 @@ function QRTablePage() {
           sections={sections}
           gridClassName={styles.menuGrid}
           itemClassName={styles.menuItemWrapper}
+          error={error}
+          onRetry={refetch}
         />
       </div>
 

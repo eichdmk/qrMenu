@@ -7,7 +7,20 @@ import styles from "./MenuSections.module.css";
  * gridClassName / itemClassName — классы сетки и карточки со страницы,
  * чтобы сохранить её оформление.
  */
-function MenuSections({ sections, gridClassName, itemClassName }) {
+function MenuSections({ sections, gridClassName, itemClassName, error, onRetry }) {
+  if (error) {
+    return (
+      <div className={styles.empty}>
+        <p>Не удалось загрузить меню. Проверьте интернет и попробуйте ещё раз.</p>
+        {onRetry && (
+          <button type="button" className={styles.retry} onClick={onRetry}>
+            Обновить
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (!sections.length) {
     return <p className={styles.empty}>Меню пока пустое</p>;
   }

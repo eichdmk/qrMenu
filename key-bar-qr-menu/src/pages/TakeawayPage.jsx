@@ -12,7 +12,7 @@ import { useScrollToTop } from "../hooks/useScrollToTop";
 import styles from "./TakeawayPage.module.css";
 
 function TakeawayPage() {
-  const { sections } = useMenuSections();
+  const { sections, error, refetch } = useMenuSections();
   const { activeId, scrollToSection } = useCategoryScrollSpy(
     useMemo(() => sections.map((s) => s.id), [sections])
   );
@@ -120,6 +120,8 @@ function TakeawayPage() {
           sections={sections}
           gridClassName={styles.menuGrid}
           itemClassName={styles.menuItemWrapper}
+          error={error}
+          onRetry={refetch}
         />
       </div>
 

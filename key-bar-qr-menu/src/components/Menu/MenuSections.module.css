@@ -32,6 +32,17 @@
   padding: 60px 20px;
 }
 
+.retry {
+  margin-top: 16px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 50px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (max-width: 768px) {
   .sections {
     gap: 36px;

@@ -10,7 +10,7 @@ import { CalendarIcon, TableIcon } from "../components/Icons";
 import styles from "./MenuPage.module.css";
 
 function MenuPage() {
-  const { sections, loading } = useMenuSections();
+  const { sections, loading, error, refetch } = useMenuSections();
   const { activeId, scrollToSection } = useCategoryScrollSpy(
     useMemo(() => sections.map((s) => s.id), [sections])
   );
@@ -70,6 +70,8 @@ function MenuPage() {
           sections={sections}
           gridClassName={styles.menuGrid}
           itemClassName={styles.menuItemWrapper}
+          error={error}
+          onRetry={refetch}
         />
       </div>
 
