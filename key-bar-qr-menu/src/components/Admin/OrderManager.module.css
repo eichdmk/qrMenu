@@ -1,372 +1,390 @@
-/* Стили идентичны предыдущим, переиспользуем основные */
 .manager {
-  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  border-bottom: 2px solid var(--light-color, #ecf0f1);
-  padding-bottom: 1rem;
-}
-.header h2 {
-  margin: 0;
-  color: var(--dark-color, #2c3e50);
+  gap: 18px;
 }
 
-/* Уникальные стили для OrderManager */
-.ordersList {
+/* ---- Вкладки и статус соединения ---- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.88rem var(--font-body);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.tab:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.tabCount {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(28, 23, 20, 0.08);
+  font-size: 0.72rem;
+  line-height: 20px;
+  text-align: center;
+}
+
+.tabCountHot {
+  background: var(--accent);
+  color: #fff;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-light);
+}
+
+.liveOn .liveDot {
+  background: #2f9e5b;
+  box-shadow: 0 0 0 0 rgba(47, 158, 91, 0.5);
+  animation: pulse 2s infinite;
+}
+
+/* ---- Сетка карточек ---- */
+.grid {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
-.orderCard {
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: var(--border-radius, 8px);
-  padding: 1.5rem;
-  box-shadow: var(--box-shadow, 0 4px 6px rgba(0, 0, 0, 0.05));
+.card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  gap: 14px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
-.orderCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+/* Новые заказы — с золотой полосой слева */
+.s_pending {
+  border-color: rgba(176, 141, 87, 0.55);
+  box-shadow: 0 8px 24px rgba(176, 141, 87, 0.14);
 }
 
-.orderHeader {
+.s_pending::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--gold);
+}
+
+.cardFinal {
+  opacity: 0.7;
+}
+
+.cardHeader {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
 }
 
-.orderHeader h4 {
+.number {
   margin: 0;
-  font-size: 1.2rem;
-  color: var(--dark-color, #2c3e50);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.time {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .status {
-  color: white;
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.orderDetails {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.8rem;
-}
-
-.paymentBlock {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.65rem;
-  align-items: stretch;
-}
-
-.paymentMethodBadge,
-.paymentTotal {
-  background: linear-gradient(135deg, rgba(142, 27, 36, 0.08), rgba(142, 27, 36, 0.02));
-  border: 1px solid rgba(142, 27, 36, 0.15);
-  border-radius: 14px;
-  padding: 0.65rem 0.9rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.paymentTotal {
-  border-color: rgba(47, 86, 233, 0.18);
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(37, 99, 235, 0.02));
-}
-
-.paymentMethodLabel,
-.paymentTotalLabel {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(15, 23, 42, 0.55);
-  font-weight: 600;
-}
-
-.paymentMethodValue {
-  font-size: 0.98rem;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--text);
 }
 
-.paymentTotalValue {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #1d4ed8;
-}
+.st_pending { background: var(--gold); color: #fff; }
+.st_preparing { background: #f3e3c3; color: #7a5a1c; }
+.st_ready { background: #dcefe2; color: #23764a; }
+.st_completed { background: var(--surface); color: var(--muted); }
+.st_cancelled { background: var(--accent-soft); color: var(--accent); }
 
-.paymentStatusBlock {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.paymentStatusLabel {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(15, 23, 42, 0.55);
-  font-weight: 600;
-}
-
-.paymentRow {
+.meta {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.9rem;
+  color: var(--text);
 }
 
-.paymentMethod {
-  font-weight: 600;
-  color: var(--dark-color, #2c3e50);
+.place {
+  font-weight: 700;
 }
 
-.paymentBadge {
+.phone {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  border: 1px solid transparent;
+  gap: 5px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--border-dark);
 }
 
-.paymentBadgeUnpaid {
-  background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
-  border-color: rgba(239, 68, 68, 0.3);
+.phone:hover {
+  color: var(--accent);
 }
 
-.paymentBadgePending {
-  background: rgba(250, 204, 21, 0.18);
-  color: #b45309;
-  border-color: rgba(250, 204, 21, 0.4);
-}
-
-.paymentBadgeSucceeded {
-  background: rgba(34, 197, 94, 0.18);
-  color: #047857;
-  border-color: rgba(34, 197, 94, 0.35);
-}
-
-.paymentBadgeCanceled {
-  background: rgba(248, 113, 113, 0.15);
-  color: #b91c1c;
-  border-color: rgba(248, 113, 113, 0.3);
-}
-
-.paymentBadgeRefunded {
-  background: rgba(96, 165, 250, 0.18);
-  color: #1d4ed8;
-  border-color: rgba(96, 165, 250, 0.35);
-}
-
-.detailGroup {
+.address,
+.comment {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.detailGroup span:first-child {
-  font-size: 0.8rem;
-  color: var(--text-color, #7f8c8d);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.detailGroup span:last-child {
-  color: var(--dark-color, #2c3e50);
-  font-weight: 500;
-}
-
-.orderActions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f0f0f0;
-}
-
-.actionLabel {
-  font-size: 0.9rem;
-  color: var(--text-color, #34495e);
-  font-weight: 500;
-}
-
-.statusSelect {
-  padding: 0.5rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  background-color: white;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.statusSelect:focus {
-  outline: none;
-  border-color: var(--primary-color, #3498db);
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--text-color, #34495e);
-  background-color: #fff;
-  border-radius: var(--border-radius, 8px);
-  box-shadow: var(--box-shadow, 0 4px 6px rgba(0, 0, 0, 0.05));
-}
-
-.emptyState h3 {
-  margin-bottom: 0.5rem;
-}
-
-/* Стили для позиций заказа */
-.orderItems {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f0f0f0;
-}
-
-.orderItems h5 {
-  margin: 0 0 0.8rem 0;
-  font-size: 1rem;
-  color: var(--dark-color, #2c3e50);
-  font-weight: 600;
-}
-
-.itemsList {
-  list-style: none;
-  padding: 0;
+  gap: 8px;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
-.orderItem {
+.address svg,
+.comment svg {
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.8rem;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  border-left: 3px solid var(--primary-color, #3498db);
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.items li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.qty {
+  font-weight: 700;
+  color: var(--gold);
 }
 
 .itemName {
-  font-weight: 600;
-  color: var(--dark-color, #2c3e50);
-  flex: 1;
-  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
 }
 
-.itemQuantity {
-  background-color: var(--primary-color, #3498db);
-  color: white;
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
+.itemName em {
   font-size: 0.8rem;
-  font-weight: 600;
+  color: var(--muted);
+}
+
+.itemSum {
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.itemPrice {
-  font-weight: 600;
-  color: var(--success-color, #27ae60);
-  white-space: nowrap;
+.muted {
+  color: var(--muted);
 }
 
-.itemComment {
-  width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.5rem;
-  background-color: #fff3cd;
-  border: 1px solid #ffeaa7;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  color: #856404;
-  font-style: italic;
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-/* Стили для комментария к заказу */
-.orderComment {
-  margin-top: 1rem;
-  padding: 1rem;
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 8px;
-  border-left: 4px solid #8b4513;
+.payment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
-.orderComment strong {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: #8b4513;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.payBadge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
-.commentText {
-  color: #495057;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  font-style: italic;
-  background-color: white;
-  padding: 0.8rem;
-  border-radius: 6px;
-  border: 1px solid #dee2e6;
-  word-break: break-word;
+.payOk {
+  background: #dcefe2;
+  color: #23764a;
 }
 
-/* Анимация пульсации для индикатора подключения */
+.total {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.primary,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: 600 0.92rem var(--font-body);
+  cursor: pointer;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+
+.primary {
+  flex: 1;
+  border: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.primary:hover:not(:disabled) {
+  background: #000;
+}
+
+.ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.primary:disabled,
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg-card);
+  border: 1px dashed var(--border-dark);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  margin: 4px 0;
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--text);
+}
+
+.more {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.skeleton {
+  min-height: 300px;
+  background: linear-gradient(100deg, var(--bg-card) 30%, var(--surface) 50%, var(--bg-card) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}
+
 @keyframes pulse {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.1);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0% { box-shadow: 0 0 0 0 rgba(47, 158, 91, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(47, 158, 91, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(47, 158, 91, 0); }
+}
+
+@keyframes shimmer {
+  to { background-position: -300% 0; }
 }

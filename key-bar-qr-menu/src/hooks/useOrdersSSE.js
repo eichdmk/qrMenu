@@ -134,23 +134,9 @@ export const useOrdersSSE = () => {
               });
 
               if (newOrders.length === 1) {
-                toast.success(`Новый заказ #${newOrders[0].id}!`, {
-                  position: 'top-right',
-                  autoClose: 5000,
-                  hideProgressBar: false,
-                  closeOnClick: true,
-                  pauseOnHover: true,
-                  draggable: true,
-                });
+                toast.success(`Новый заказ №${newOrders[0].id}`, { autoClose: 6000 });
               } else if (newOrders.length > 1) {
-                toast.success(`${newOrders.length} новых заказов!`, {
-                  position: 'top-right',
-                  autoClose: 5000,
-                  hideProgressBar: false,
-                  closeOnClick: true,
-                  pauseOnHover: true,
-                  draggable: true,
-                });
+                toast.success(`Новых заказов: ${newOrders.length}`, { autoClose: 6000 });
               }
             }
           }
