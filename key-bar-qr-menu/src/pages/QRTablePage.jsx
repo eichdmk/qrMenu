@@ -45,7 +45,7 @@ function QRTablePage() {
   }, [token]);
 
   const handleCheckout = async (items, comment = "") => {
-    if (!table) return;
+    if (!table) return false;
 
     try {
       const orderData = {
@@ -59,15 +59,16 @@ function QRTablePage() {
         }))
       };
 
-      console.log('Sending order data:', orderData);
       const response = await createOrder(orderData);
       setOrderId(response.order_id || response.id);
       setOrderPlaced(true);
       clearCart();
       sessionStorage.clear();
+      return true;
     } catch (error) {
       console.error('Order error:', error);
-      toast.error("Ошибка при оформлении заказа");
+      toast.error(error.response?.data?.message || "Не удалось отправить заказ. Попробуйте ещё раз");
+      return false;
     }
   };
 
@@ -173,10 +174,7 @@ function QRTablePage() {
       </div>
 
       {/* QR Cart */}
-      <QRCart
-        onCheckout={handleCheckout}
-        checkoutText="Отправить заказ на кухню"
-      />
+      <QRCart onCheckout={handleCheckout} tableName={table.name} />
     </div>
   );
 }
