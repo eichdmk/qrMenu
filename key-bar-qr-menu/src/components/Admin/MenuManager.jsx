@@ -69,11 +69,6 @@ function MenuManager() {
 
   useEffect(() => () => imagePreview && URL.revokeObjectURL(imagePreview), [imagePreview]);
 
-  const stats = useMemo(() => {
-    const available = menuItems.filter((i) => i.available).length;
-    return { total: menuItems.length, available, hidden: menuItems.length - available };
-  }, [menuItems]);
-
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return menuItems.filter((item) => {
@@ -258,26 +253,6 @@ function MenuManager() {
 
   return (
     <div className={styles.manager}>
-      {/* ---------- Статистика ---------- */}
-      <div className={styles.stats}>
-        <div className={styles.stat}>
-          <span className={styles.statValue}>{stats.total}</span>
-          <span className={styles.statLabel}>Всего блюд</span>
-        </div>
-        <div className={styles.stat}>
-          <span className={styles.statValue}>{stats.available}</span>
-          <span className={styles.statLabel}>В продаже</span>
-        </div>
-        <div className={styles.stat}>
-          <span className={`${styles.statValue} ${stats.hidden ? styles.statMuted : ""}`}>{stats.hidden}</span>
-          <span className={styles.statLabel}>Скрыто</span>
-        </div>
-        <div className={styles.stat}>
-          <span className={styles.statValue}>{categories.length}</span>
-          <span className={styles.statLabel}>Категорий</span>
-        </div>
-      </div>
-
       {/* ---------- Панель инструментов ---------- */}
       <div className={styles.toolbar}>
         <label className={styles.search}>
@@ -319,7 +294,7 @@ function MenuManager() {
       </div>
 
       {/* ---------- Сетка блюд ---------- */}
-      {loading ? (
+      {loading && menuItems.length === 0 ? (
         <div className={styles.grid}>
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className={`${styles.card} ${styles.skeleton}`} />

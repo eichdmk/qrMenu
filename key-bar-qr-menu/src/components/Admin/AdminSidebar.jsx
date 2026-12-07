@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
-import { MenuIcon, FolderIcon, TableIcon, ClipboardIcon, CalendarIcon, AdminIcon } from "../Icons/AdminIcons";
+import { MenuIcon, FolderIcon, TableIcon, ClipboardIcon, CalendarIcon } from "../Icons/AdminIcons";
 import { reservationsAPI } from "../../api/reservations";
 import styles from "./AdminSidebar.module.css";
 
@@ -10,7 +10,7 @@ function AdminSidebar({ activeTab }) {
   const [pendingReservations, setPendingReservations] = useState(0);
 
   const tabs = [
-    { id: "menu", label: "Меню", icon: MenuIcon, path: "/admin/menu" },
+    { id: "menu", label: "Блюда", icon: MenuIcon, path: "/admin/menu" },
     { id: "categories", label: "Категории", icon: FolderIcon, path: "/admin/categories" },
     { id: "tables", label: "Столики", icon: TableIcon, path: "/admin/tables" },
     { id: "orders", label: "Заказы", icon: ClipboardIcon, path: "/admin/orders" },
@@ -56,8 +56,8 @@ function AdminSidebar({ activeTab }) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.header}>
-        <AdminIcon size={24} />
-        <h2>Админ панель</h2>
+        <span className={styles.kicker}>Key Bar</span>
+        <h2>Управление</h2>
       </div>
       <nav className={styles.nav}>
         {tabs.map((tab) => {
@@ -65,6 +65,7 @@ function AdminSidebar({ activeTab }) {
           return (
             <button
               key={tab.id}
+              type="button"
               className={`${styles.navButton} ${location.pathname === tab.path ? styles.active : ""}`}
               onClick={() => handleTabClick(tab.path)}
             >

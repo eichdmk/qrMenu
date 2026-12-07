@@ -91,6 +91,7 @@
 }
 
 .chip {
+  height: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -203,7 +204,9 @@
   position: relative;
   display: block;
   width: 100%;
+  height: auto; /* перебиваем глобальный button { height: 44px } */
   aspect-ratio: 4 / 3;
+  border-radius: 0;
   padding: 0;
   border: none;
   background: var(--surface);
@@ -560,7 +563,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 1;
   padding: 20px;
   background: var(--bg-card);
   border: 1.5px dashed var(--border-dark);
@@ -635,6 +638,7 @@
 
 .photoActions button {
   flex: 1;
+  height: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
