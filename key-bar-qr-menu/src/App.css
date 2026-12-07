@@ -174,9 +174,10 @@ button,
   transition: all var(--transition);
 }
 
-button:hover,
+/* Только для «голых» кнопок: у компонентов свой hover, глобальный его не перебивает */
+button:not([class]):hover,
 .btn:hover,
-[type="submit"]:hover,
+[type="submit"]:not([class]):hover,
 .cta:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);

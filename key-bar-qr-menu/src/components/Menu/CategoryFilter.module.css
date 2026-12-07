@@ -121,7 +121,8 @@
   background: transparent;
   border: none;
   border-radius: 999px;
-  color: rgba(28, 23, 20, 0.62);
+  height: auto;
+  color: rgba(28, 23, 20, 0.55);
   font: 600 0.9rem var(--font-body);
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -130,12 +131,22 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.filterButton:hover {
+.filterButton:hover,
+.filterButton:focus,
+.filterButton:active {
+  /* Глобальный button:hover красит фон в бордовый — здесь фон даёт только линза */
+  background: transparent;
+  border-color: transparent;
   color: var(--text);
 }
 
+.filterButton:focus-visible {
+  outline: 2px solid rgba(176, 141, 87, 0.6);
+  outline-offset: -2px;
+}
+
 .filterButton.active {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .filterButton:active {
