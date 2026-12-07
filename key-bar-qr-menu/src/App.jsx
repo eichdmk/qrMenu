@@ -140,17 +140,17 @@ function App() {
             <Footer />
           </div>
           <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
+            position="bottom-center"
+            autoClose={2600}
+            hideProgressBar
+            closeButton={false}
             newestOnTop
             closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
+            pauseOnFocusLoss={false}
             draggable
             pauseOnHover
-            theme="colored"
-            limit={3}
+            theme="dark"
+            limit={2}
           />
         </Router>
       </CartProvider>

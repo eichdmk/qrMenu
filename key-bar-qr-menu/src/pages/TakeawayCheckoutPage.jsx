@@ -6,7 +6,8 @@ import { formatPrice } from "../utils/format";
 import { getImageUrl } from "../api/constants";
 import { toast } from "react-toastify";
 import { useScrollToTop } from "../hooks/useScrollToTop";
-import { CashIcon, CardIcon } from "../components/Icons";
+import { CashIcon, CardIcon, UserIcon, PhoneIcon, ShoppingCartIcon } from "../components/Icons";
+import { formatPhone, isValidPhone } from "../utils/phone";
 import styles from "./TakeawayCheckoutPage.module.css";
 
 function TakeawayCheckoutPage() {
@@ -19,12 +20,31 @@ function TakeawayCheckoutPage() {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState(null);
+  const [errors, setErrors] = useState({});
 
   useScrollToTop();
 
   const handleCustomerInfoChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const value = name === "phone" ? formatPhone(e.target.value) : e.target.value;
     setCustomerInfo((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const validate = () => {
+    const next = {};
+    if (!customerInfo.name.trim()) next.name = "Как к вам обращаться?";
+    if (!customerInfo.phone) next.phone = "Укажите телефон — позвоним, когда заказ будет готов";
+    else if (!isValidPhone(customerInfo.phone)) next.phone = "Проверьте номер: нужно 11 цифр";
+    setErrors(next);
+    const firstKey = Object.keys(next)[0];
+    if (firstKey) {
+      const el = document.querySelector(`[name="${firstKey}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+      return false;
+    }
+    return true;
   };
 
   const handleCommentChange = (e) => {
@@ -38,13 +58,10 @@ function TakeawayCheckoutPage() {
 
   const handleCheckout = async () => {
     if (items.length === 0) {
-      toast.error("Ваша корзина пуста!");
+      toast.error("Корзина пуста");
       return;
     }
-    if (!customerInfo.name || !customerInfo.phone) {
-      toast.error("Пожалуйста, укажите имя и телефон");
-      return;
-    }
+    if (!validate()) return;
 
     setIsSubmitting(true);
     try {
@@ -78,8 +95,7 @@ function TakeawayCheckoutPage() {
         }
 
         if (confirmationUrl) {
-          toast.info("Перенаправляем на оплату YooKassa...");
-          window.location.href = confirmationUrl;
+                    window.location.href = confirmationUrl;
           return;
         }
         toast.error("Не удалось получить ссылку для оплаты. Попробуйте снова.");
@@ -90,9 +106,8 @@ function TakeawayCheckoutPage() {
       setOrderPlaced(true);
       clearCart();
       sessionStorage.clear();
-      toast.success("Заказ на самовывоз оформлен!");
-    } catch (error) {
-      toast.error("Ошибка при оформлении заказа");
+          } catch (error) {
+      toast.error(error.response?.data?.message || "Не удалось оформить заказ. Попробуйте ещё раз");
     } finally {
       setIsSubmitting(false);
     }
@@ -117,14 +132,14 @@ function TakeawayCheckoutPage() {
           </p>
           <div className={styles.orderInfo}>
             <div className={styles.infoCard}>
-              <div className={styles.infoIcon}>👤</div>
+              <div className={styles.infoIcon}><UserIcon size={20} /></div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Имя</span>
                 <span className={styles.infoValue}>{customerInfo.name}</span>
               </div>
             </div>
             <div className={styles.infoCard}>
-              <div className={styles.infoIcon}>📞</div>
+              <div className={styles.infoIcon}><PhoneIcon size={20} /></div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Телефон</span>
                 <span className={styles.infoValue}>{customerInfo.phone}</span>
@@ -146,7 +161,7 @@ function TakeawayCheckoutPage() {
     return (
       <div className={styles.emptyPage}>
         <div className={styles.emptyContent}>
-          <div className={styles.emptyIcon}>🛒</div>
+          <div className={styles.emptyIcon}><ShoppingCartIcon size={30} /></div>
           <h2 className={styles.emptyTitle}>Корзина пуста</h2>
           <p className={styles.emptyText}>Добавьте блюда из меню</p>
           <button 
@@ -185,7 +200,7 @@ function TakeawayCheckoutPage() {
                       src={getImageUrl(item.image_url)} 
                       alt={item.name}
                       onError={(e) => {
-                        e.target.src = "/placeholder-food.jpg";
+                        e.target.src = "/placeholder-dish.svg";
                       }}
                     />
                   </div>
@@ -221,9 +236,11 @@ function TakeawayCheckoutPage() {
                 value={customerInfo.name}
                 onChange={handleCustomerInfoChange}
                 placeholder="Введите ваше имя"
-                className={styles.formInput}
-                required
+                className={`${styles.formInput} ${errors.name ? styles.formInputError : ""}`}
+                autoComplete="name"
+                aria-invalid={!!errors.name}
               />
+              {errors.name && <p className={styles.fieldError} role="alert">{errors.name}</p>}
             </div>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>
@@ -235,9 +252,12 @@ function TakeawayCheckoutPage() {
                 value={customerInfo.phone}
                 onChange={handleCustomerInfoChange}
                 placeholder="+7 (999) 123-45-67"
-                className={styles.formInput}
-                required
+                className={`${styles.formInput} ${errors.phone ? styles.formInputError : ""}`}
+                inputMode="tel"
+                autoComplete="tel"
+                aria-invalid={!!errors.phone}
               />
+              {errors.phone && <p className={styles.fieldError} role="alert">{errors.phone}</p>}
             </div>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>

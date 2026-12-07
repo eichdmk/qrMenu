@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { toast } from "react-toastify";
 
 const CartContext = createContext();
 
@@ -35,39 +34,14 @@ const saveCartToStorage = (items) => {
 
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState(loadCartFromStorage);
-  const toastShownRef = useRef(new Set());
   
   useEffect(() => {
     saveCartToStorage(items);
   }, [items]);
   
   const addItem = useCallback((item) => {
-    const toastKey = `${item.id}-${Date.now()}`;
-    
     setItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id);
-      
-      if (!toastShownRef.current.has(toastKey)) {
-        toastShownRef.current.add(toastKey);
-        
-        setTimeout(() => {
-          toastShownRef.current.delete(toastKey);
-        }, 3000);
-        
-        if (existingItem) {
-          toast.success(`${item.name} добавлено в корзину (${existingItem.quantity + 1})`, {
-            autoClose: 2000,
-            position: "top-right",
-            toastId: toastKey
-          });
-        } else {
-          toast.success(`${item.name} добавлено в корзину`, {
-            autoClose: 2000,
-            position: "top-right",
-            toastId: toastKey
-          });
-        }
-      }
       
       if (existingItem) {
         return prevItems.map((i) =>

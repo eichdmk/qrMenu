@@ -69,7 +69,7 @@ function MenuItemPage() {
           <img 
             src={getImageUrl(item.image_url)} 
             alt={item.name}
-            onError={(e) => { e.target.src = "/placeholder-food.jpg"; }}
+            onError={(e) => { e.target.src = "/placeholder-dish.svg"; }}
           />
         </div>
 

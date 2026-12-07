@@ -23,6 +23,6 @@ const resolveStaticBaseUrl = () => {
 export const STATIC_BASE_URL = resolveStaticBaseUrl();
 
 export const getImageUrl = (imagePath) => {
-  if (!imagePath) return "/placeholder-food.jpg";
+  if (!imagePath) return "/placeholder-dish.svg";
   return `${STATIC_BASE_URL}${imagePath}`;
 };

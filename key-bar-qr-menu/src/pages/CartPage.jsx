@@ -5,37 +5,47 @@ import { getImageUrl } from "../api/constants";
 import { useScrollToTop } from "../hooks/useScrollToTop";
 import styles from "./CartPage.module.css";
 
+const plural = (n, one, few, many) => {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+};
+
+const Svg = ({ d, size = 16, width = 2.2 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+const ICON = {
+  minus: "M5 12h14",
+  plus: "M12 5v14M5 12h14",
+  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
+  close: "M18 6 6 18M6 6l12 12",
+  back: "M19 12H5M11 6l-6 6 6 6",
+  bag: "M6 7h12l1 13H5L6 7zM9 7V6a3 3 0 0 1 6 0v1",
+};
+
 function CartPage() {
   const navigate = useNavigate();
-  const { items, removeItem, updateQuantity, total, clearCart } = useCart();
+  const { items, removeItem, updateQuantity, total, itemCount, clearCart } = useCart();
 
-  // Скроллим наверх при загрузке страницы
   useScrollToTop();
-
-  const handleRemoveItem = (itemId) => {
-    removeItem(itemId);
-  };
-
-  const handleClearCart = () => {
-    clearCart();
-  };
 
   if (items.length === 0) {
     return (
       <div className={styles.cartPage}>
-        <div className={styles.container}>
-          <div className={styles.emptyCart}>
-            <h2 className={styles.emptyTitle}>Корзина пуста</h2>
-            <p className={styles.emptyText}>
-              Добавьте блюда из меню, чтобы сделать заказ
-            </p>
-            <button 
-              className={styles.menuButton}
-              onClick={() => navigate('/')}
-            >
-              Перейти в меню
-            </button>
-          </div>
+        <div className={styles.emptyCart}>
+          <span className={styles.emptyIcon}>
+            <Svg d={ICON.bag} size={30} width={1.8} />
+          </span>
+          <h2 className={styles.emptyTitle}>Корзина пуста</h2>
+          <p className={styles.emptyText}>Загляните в меню — там много вкусного</p>
+          <button className={styles.primaryButton} onClick={() => navigate("/")}>
+            Перейти в меню
+          </button>
         </div>
       </div>
     );
@@ -45,137 +55,98 @@ function CartPage() {
     <div className={styles.cartPage}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <div className={styles.headerContent}>
-            <div className={styles.headerText}>
-              <h1 className={styles.headerTitle}>Корзина</h1>
-              <p className={styles.headerSubtitle}>
-                {items.length} {items.length === 1 ? 'товар' : 'товара'}
-              </p>
-            </div>
-          </div>
-          <button 
-            className={styles.continueButton}
-            onClick={() => navigate('/')}
-          >
-            <span className={styles.buttonIcon}>◀</span>
-            Продолжить покупки
+          <button className={styles.backLink} onClick={() => navigate("/")}>
+            <Svg d={ICON.back} /> Вернуться в меню
           </button>
+          <h1 className={styles.title}>Корзина</h1>
+          <p className={styles.subtitle}>
+            {itemCount} {plural(itemCount, "позиция", "позиции", "позиций")}
+          </p>
         </header>
 
         <div className={styles.content}>
-          <div className={styles.itemsSection}>
-            <div className={styles.items}>
+          <section className={styles.itemsCard} aria-label="Состав заказа">
+            <ul className={styles.items}>
               {items.map((item) => (
-                <div key={item.id} className={styles.item}>
-                  <div className={styles.itemImage}>
-                    <img 
-                      src={getImageUrl(item.image_url)} 
-                      alt={item.name}
+                <li key={item.id} className={styles.item}>
+                  <div className={styles.thumb}>
+                    <img
+                      src={getImageUrl(item.image_url)}
+                      alt=""
                       loading="lazy"
                       onError={(e) => {
-                        e.target.src = "/placeholder-food.jpg";
+                        e.currentTarget.src = "/placeholder-dish.svg";
                       }}
                     />
                   </div>
-                  
-                  <div className={styles.itemInfo}>
-                    <h3 className={styles.itemName}>{item.name}</h3>
-                    <p className={styles.itemPricePerUnit}>
-                      {formatPrice(item.price)} за шт.
-                    </p>
-                    {item.description && (
-                      <p className={styles.itemDescription}>{item.description}</p>
-                    )}
+
+                  <div className={styles.info}>
+                    <h3 className={styles.name}>{item.name}</h3>
+                    {item.description && <p className={styles.description}>{item.description}</p>}
+                    <span className={styles.unitPrice}>{formatPrice(item.price)} / шт.</span>
                   </div>
 
-                  <div className={styles.itemControls}>
-                    <div className={styles.quantityControls}>
-                      <button 
+                  <div className={styles.controls}>
+                    <div className={styles.stepper}>
+                      <button
+                        type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className={styles.quantityButton}
-                        disabled={item.quantity <= 1}
+                        aria-label={item.quantity <= 1 ? "Удалить" : "Меньше"}
                       >
-                        −
+                        <Svg d={item.quantity <= 1 ? ICON.trash : ICON.minus} size={15} />
                       </button>
-                      <span className={styles.itemQuantity}>{item.quantity}</span>
-                      <button 
+                      <span>{item.quantity}</span>
+                      <button
+                        type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className={styles.quantityButton}
+                        aria-label="Больше"
                       >
-                        +
+                        <Svg d={ICON.plus} size={15} />
                       </button>
                     </div>
-                    
-                    <div className={styles.itemTotal}>
-                      <span className={styles.itemTotalLabel}>Итого:</span>
-                      <span className={styles.itemTotalPrice}>
-                        {formatPrice(item.price * item.quantity)}
-                      </span>
-                    </div>
+                    <span className={styles.lineTotal}>{formatPrice(item.price * item.quantity)}</span>
                   </div>
 
-                  <button 
-                    className={styles.removeButton} 
-                    onClick={() => handleRemoveItem(item.id)}
-                    title="Удалить товар"
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    onClick={() => removeItem(item.id)}
+                    aria-label={`Удалить «${item.name}»`}
+                    title="Удалить"
                   >
-                    Удалить
+                    <Svg d={ICON.close} size={14} />
                   </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <button 
-              className={styles.clearButton}
-              onClick={handleClearCart}
-            >
+            <button type="button" className={styles.clearButton} onClick={clearCart}>
               Очистить корзину
             </button>
-          </div>
+          </section>
 
-          <aside className={styles.summarySection}>
-            <div className={styles.summary}>
-              <h3 className={styles.summaryTitle}>
-                Итого:
-              </h3>
-              
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>Товары ({items.length}):</span>
-                <span className={styles.summaryValue}>{formatPrice(total)}</span>
-              </div>
-              
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>Скидка:</span>
-                <span className={styles.summaryValue}>0 ₽</span>
-              </div>
-              
-              <div className={styles.summaryTotal}>
-                <span className={styles.totalLabel}>К оплате:</span>
-                <span className={styles.totalValue}>{formatPrice(total)}</span>
-              </div>
-
-              <div className={styles.checkoutButtons}>
-                <button 
-                  className={styles.checkoutButton}
-                  onClick={() => navigate('/takeaway/checkout')}
-                >
-                  Оформить самовывоз
-                </button>
-                <button 
-                  className={styles.checkoutButton}
-                  onClick={() => navigate('/delivery/checkout')}
-                >
-                  Доставка на дом
-                </button>
-                {/* <button 
-                  className={styles.reservationButton}
-                  onClick={() => navigate('/reservation')}
-                >
-                  <span className={styles.buttonIcon}>📅</span>
-                  Забронировать столик
-                </button> */}
-              </div>
+          <aside className={styles.summary}>
+            <h3 className={styles.summaryTitle}>Ваш заказ</h3>
+            <div className={styles.summaryRow}>
+              <span>
+                {itemCount} {plural(itemCount, "позиция", "позиции", "позиций")}
+              </span>
+              <span>{formatPrice(total)}</span>
             </div>
+            <div className={styles.summaryTotal}>
+              <span>Итого</span>
+              <strong>{formatPrice(total)}</strong>
+            </div>
+
+            <div className={styles.actions}>
+              <button className={styles.primaryButton} onClick={() => navigate("/takeaway/checkout")}>
+                Заберу сам
+              </button>
+              <button className={styles.secondaryButton} onClick={() => navigate("/delivery/checkout")}>
+                Доставка на дом
+              </button>
+            </div>
+            <p className={styles.note}>Способ оплаты выберете на следующем шаге</p>
           </aside>
         </div>
       </div>
@@ -184,4 +155,3 @@ function CartPage() {
 }
 
 export default CartPage;
-

@@ -1,8 +1,13 @@
+// 400 ₽, 1 250 ₽, 99,50 ₽ — копейки показываем только если они есть
 export const formatPrice = (price) => {
+  const value = Number(price) || 0;
+  const hasKopecks = Math.round(value * 100) % 100 !== 0;
   return new Intl.NumberFormat("ru-RU", {
     style: "currency",
     currency: "RUB",
-  }).format(price);
+    minimumFractionDigits: hasKopecks ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(value);
 };
 
 export const formatDate = (dateString) => {

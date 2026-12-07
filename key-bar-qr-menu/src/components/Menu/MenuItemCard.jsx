@@ -1,22 +1,30 @@
 import { memo, useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext";
 import { formatPrice } from "../../utils/format";
 import { getImageUrl } from "../../api/constants";
 import styles from "./MenuItemCard.module.css";
 
-const PLACEHOLDER = "/placeholder-food.jpg";
+const PLACEHOLDER = "/placeholder-dish.svg";
 
 const MenuItemCard = memo(({ item }) => {
-  const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
   const { addItem } = useCart();
   const [src, setSrc] = useState(() => getImageUrl(item.image_url));
   const [loaded, setLoaded] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
+  // Открываем шторку блюда: ?dish=<id> — кнопка «назад» её закрывает
   const handleCardClick = useCallback(() => {
-    navigate(`/${item.id}`);
-  }, [navigate, item.id]);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("dish", String(item.id));
+        return next;
+      },
+      { state: { dishSheet: true }, preventScrollReset: true }
+    );
+  }, [setSearchParams, item.id]);
 
   const handleAddClick = useCallback(
     (e) => {

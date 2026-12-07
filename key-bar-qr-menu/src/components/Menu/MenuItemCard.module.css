@@ -183,29 +183,63 @@
   color: var(--muted);
 }
 
-/* ---------- Мобильные ---------- */
+/* ---------- Мобильные: компактная карточка в 2 колонки ---------- */
 
 @media (max-width: 768px) {
+  .card {
+    border-radius: 18px;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
   .content {
-    padding: 16px 16px 14px;
+    gap: 4px;
+    padding: 12px 12px 12px;
   }
 
   .name {
-    font-size: 1.35rem;
+    font-size: 1.12rem;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .description {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+  }
+
+  .footer {
+    padding-top: 10px;
+    border-top: none;
+    gap: 8px;
   }
 
   .price {
-    font-size: 1.4rem;
+    font-size: 1.2rem;
   }
-}
 
-@media (max-width: 380px) {
   .buttonText {
     display: none;
   }
 
   .addButton {
-    padding: 10px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(142, 27, 36, 0.25);
+  }
+
+  .unavailableOverlay span {
+    font-size: 0.66rem;
+    padding: 6px 10px;
   }
 }
 

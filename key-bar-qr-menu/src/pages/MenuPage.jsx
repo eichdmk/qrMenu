@@ -6,7 +6,7 @@ import CategoryFilter from "../components/Menu/CategoryFilter";
 import CartPreview from "../components/Cart/CartPreview";
 import { useScrollToTop } from "../hooks/useScrollToTop";
 import { Link } from "react-router-dom";
-import { CalendarIcon, TableIcon } from "../components/Icons";
+import { CalendarIcon } from "../components/Icons";
 import styles from "./MenuPage.module.css";
 
 function MenuPage() {
@@ -53,8 +53,8 @@ function MenuPage() {
             </div>
             <div className={styles.reservationActions}>
               <Link to="/reservation" className={styles.reservationButton}>
-                <span className={styles.buttonIcon}><TableIcon size={18} /></span>
                 Забронировать столик
+                <svg className={styles.buttonArrow} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </Link>
               <Link to="/reservation" className={styles.reservationLink}>Подробнее</Link>
             </div>
@@ -68,7 +68,6 @@ function MenuPage() {
         />
         <MenuSections
           sections={sections}
-          gridClassName={styles.menuGrid}
           itemClassName={styles.menuItemWrapper}
           error={error}
           onRetry={refetch}

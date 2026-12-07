@@ -9,6 +9,12 @@
   scroll-margin-top: 160px;
 }
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 24px;
+}
+
 .sectionTitle {
   display: flex;
   align-items: center;
@@ -61,6 +67,11 @@
 @media (max-width: 768px) {
   .sections {
     gap: 36px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .sectionTitle {

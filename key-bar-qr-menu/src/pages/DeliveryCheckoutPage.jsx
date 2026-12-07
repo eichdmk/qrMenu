@@ -6,7 +6,8 @@ import { formatPrice } from "../utils/format";
 import { getImageUrl } from "../api/constants";
 import { toast } from "react-toastify";
 import { useScrollToTop } from "../hooks/useScrollToTop";
-import { CashIcon, CardIcon } from "../components/Icons";
+import { CashIcon, CardIcon, UserIcon, PhoneIcon, ShoppingCartIcon } from "../components/Icons";
+import { formatPhone, isValidPhone } from "../utils/phone";
 import styles from "./TakeawayCheckoutPage.module.css";
 
 function DeliveryCheckoutPage() {
@@ -25,6 +26,7 @@ function DeliveryCheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [errors, setErrors] = useState({});
   const [addressLine, setAddressLine] = useState("");
   const [addressLineSuggestions, setAddressLineSuggestions] = useState([]);
   const [isAddressLoading, setIsAddressLoading] = useState(false);
@@ -46,8 +48,10 @@ function DeliveryCheckoutPage() {
   useScrollToTop();
 
   const handleCustomerInfoChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const value = name === "phone" ? formatPhone(e.target.value) : e.target.value;
     setCustomerInfo((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const handleAddressChange = (e) => {
@@ -65,6 +69,7 @@ function DeliveryCheckoutPage() {
     const value = e.target.value;
     setAddressLine(value);
     setShowAddressDropdown(true);
+    if (errors.addressLine) setErrors((prev) => ({ ...prev, addressLine: undefined }));
   };
 
   const handleCommentChange = (e) => {
@@ -260,15 +265,20 @@ function DeliveryCheckoutPage() {
 
   const validate = () => {
     if (items.length === 0) {
-      toast.error("Ваша корзина пуста!");
+      toast.error("Корзина пуста");
       return false;
     }
-    if (!customerInfo.name || !customerInfo.phone) {
-      toast.error("Пожалуйста, укажите имя и телефон");
-      return false;
-    }
-    if (!(address.street && address.house) && !addressLine) {
-      toast.error("Укажите адрес (улица и дом)");
+    const next = {};
+    if (!customerInfo.name.trim()) next.name = "Как к вам обращаться?";
+    if (!customerInfo.phone) next.phone = "Укажите телефон для курьера";
+    else if (!isValidPhone(customerInfo.phone)) next.phone = "Проверьте номер: нужно 11 цифр";
+    if (!(address.street && address.house) && !addressLine.trim()) next.addressLine = "Укажите улицу и дом";
+    setErrors(next);
+    const firstKey = Object.keys(next)[0];
+    if (firstKey) {
+      const el = document.querySelector(`[name="${firstKey}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
       return false;
     }
     return true;
@@ -333,8 +343,7 @@ function DeliveryCheckoutPage() {
         }
 
         if (confirmationUrl) {
-          toast.info("Перенаправляем на оплату YooKassa...");
-          window.location.href = confirmationUrl;
+                    window.location.href = confirmationUrl;
           return;
         }
         toast.error("Не удалось получить ссылку для оплаты. Попробуйте снова.");
@@ -345,9 +354,8 @@ function DeliveryCheckoutPage() {
       setOrderPlaced(true);
       clearCart();
       sessionStorage.clear();
-      toast.success("Заказ на доставку оформлен!");
-    } catch (error) {
-      toast.error("Ошибка при оформлении заказа");
+          } catch (error) {
+      toast.error(error.response?.data?.message || "Не удалось оформить заказ. Попробуйте ещё раз");
     } finally {
       setIsSubmitting(false);
     }
@@ -372,14 +380,14 @@ function DeliveryCheckoutPage() {
           </p>
           <div className={styles.orderInfo}>
             <div className={styles.infoCard}>
-              <div className={styles.infoIcon}>👤</div>
+              <div className={styles.infoIcon}><UserIcon size={20} /></div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Имя</span>
                 <span className={styles.infoValue}>{customerInfo.name}</span>
               </div>
             </div>
             <div className={styles.infoCard}>
-              <div className={styles.infoIcon}>📞</div>
+              <div className={styles.infoIcon}><PhoneIcon size={20} /></div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Телефон</span>
                 <span className={styles.infoValue}>{customerInfo.phone}</span>
@@ -390,8 +398,7 @@ function DeliveryCheckoutPage() {
             className={styles.homeButton} 
             onClick={() => navigate("/")}
           >
-            <span className={styles.buttonIcon}>🏠</span>
-            Вернуться на главную
+                        Вернуться на главную
           </button>
         </div>
       </div>
@@ -402,7 +409,7 @@ function DeliveryCheckoutPage() {
     return (
       <div className={styles.emptyPage}>
         <div className={styles.emptyContent}>
-          <div className={styles.emptyIcon}>🛒</div>
+          <div className={styles.emptyIcon}><ShoppingCartIcon size={30} /></div>
           <h2 className={styles.emptyTitle}>Корзина пуста</h2>
           <p className={styles.emptyText}>Добавьте блюда из меню</p>
           <button 
@@ -439,7 +446,7 @@ function DeliveryCheckoutPage() {
                     <img 
                       src={getImageUrl(item.image_url)} 
                       alt={item.name}
-                      onError={(e) => { e.target.src = "/placeholder-food.jpg"; }}
+                      onError={(e) => { e.target.src = "/placeholder-dish.svg"; }}
                     />
                   </div>
                   <div className={styles.itemInfo}>
@@ -475,12 +482,14 @@ function DeliveryCheckoutPage() {
 
             <div className={styles.formGroup}>
               <label className={styles.formLabel}><span className={styles.labelIcon}></span>Имя *</label>
-              <input type="text" name="name" value={customerInfo.name} onChange={handleCustomerInfoChange} placeholder="Введите ваше имя" className={styles.formInput} required />
+              <input type="text" name="name" value={customerInfo.name} onChange={handleCustomerInfoChange} placeholder="Введите ваше имя" className={`${styles.formInput} ${errors.name ? styles.formInputError : ""}`} autoComplete="name" aria-invalid={!!errors.name} />
+              {errors.name && <p className={styles.fieldError} role="alert">{errors.name}</p>}
             </div>
 
             <div className={styles.formGroup}>
               <label className={styles.formLabel}><span className={styles.labelIcon}></span>Телефон *</label>
-              <input type="tel" name="phone" value={customerInfo.phone} onChange={handleCustomerInfoChange} placeholder="+7 (999) 123-45-67" className={styles.formInput} required />
+              <input type="tel" name="phone" value={customerInfo.phone} onChange={handleCustomerInfoChange} placeholder="+7 (999) 123-45-67" className={`${styles.formInput} ${errors.phone ? styles.formInputError : ""}`} inputMode="tel" autoComplete="tel" aria-invalid={!!errors.phone} />
+              {errors.phone && <p className={styles.fieldError} role="alert">{errors.phone}</p>}
             </div>
 
             <div className={styles.formGroup} ref={addressInputRef} style={{ position: 'relative' }}>
@@ -491,8 +500,8 @@ function DeliveryCheckoutPage() {
                 value={addressLine} 
                 onChange={handleAddressLineChange} 
                 placeholder="Например: проспект Путина 1" 
-                className={styles.formInput} 
-                required 
+                className={`${styles.formInput} ${errors.addressLine ? styles.formInputError : ""}`} 
+                aria-invalid={!!errors.addressLine}
                 autoComplete="off" 
                 onFocus={() => {
                   if (addressLine && addressLine.length >= 3) {
@@ -544,6 +553,7 @@ function DeliveryCheckoutPage() {
                   ))}
                 </div>
               )}
+              {errors.addressLine && <p className={styles.fieldError} role="alert">{errors.addressLine}</p>}
             </div>
 
             <div className={styles.formGroup}>

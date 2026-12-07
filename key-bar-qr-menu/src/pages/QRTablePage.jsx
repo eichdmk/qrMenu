@@ -172,7 +172,6 @@ function QRTablePage() {
         />
         <MenuSections
           sections={sections}
-          gridClassName={styles.menuGrid}
           itemClassName={styles.menuItemWrapper}
           error={error}
           onRetry={refetch}

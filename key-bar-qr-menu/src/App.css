@@ -104,19 +104,20 @@ html {
 }
 
 body {
-  /* background: linear-gradient(135deg, #faf7f2, #f5ebe0); */
-  background: 
-    linear-gradient(rgba(247, 243, 236, 0.9), rgba(247, 243, 236, 0.94)),
-    url('/tomato-bruschetta.png') center/cover no-repeat;
-  background-attachment: fixed;
-
+  /* Чистый тёплый фон без фото — фотографии блюд главные на странице */
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(176, 141, 87, 0.12), transparent 70%),
+    var(--bg);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
   color: var(--text-primary);
-  /* background: var(--bg-main); */
   min-height: 100vh;
+}
 
+/* Иконки внутри flex-кнопок не должны сжиматься до нуля */
+svg {
+  flex-shrink: 0;
 }
 
 /* ========================================
@@ -352,64 +353,75 @@ textarea::placeholder {
 }
 
 /* ========================================
-   TOAST NOTIFICATIONS
+   TOAST NOTIFICATIONS — тёмные «пилюли» снизу по центру
    ======================================== */
 
-.Toastify__toast {
-  font-family: inherit !important;
-  border-radius: var(--radius) !important;
-  box-shadow: var(--shadow-lg) !important;
-  font-size: 14px !important;
-  max-width: 320px !important;
-  min-height: auto !important;
-  padding: 8px 12px !important;
-  width: auto !important;
-  margin: 4px !important;
-}
-
 .Toastify__toast-container {
-  padding: 8px !important;
-}
-
-.Toastify__toast-container--top-right,
-.Toastify__toast-container--bottom-right,
-.Toastify__toast-container--top-left,
-.Toastify__toast-container--bottom-left,
-.Toastify__toast-container--top-center,
-.Toastify__toast-container--bottom-center,
-.Toastify__toast-container--center {
-  max-width: 340px !important;
   width: auto !important;
+  max-width: min(92vw, 440px) !important;
+  padding: 0 !important;
 }
 
-.Toastify__toast--success {
-  background: var(--gradient-success);
+.Toastify__toast-container--bottom-center {
+  bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
 }
 
-.Toastify__toast--error {
-  background: var(--gradient-danger);
-}
-
-.Toastify__toast--info {
-  background: var(--gradient-secondary);
+.Toastify__toast {
+  min-height: auto !important;
+  margin: 8px 0 0 !important;
+  padding: 13px 20px 13px 16px !important;
+  border-radius: 18px !important;
+  background: rgba(28, 23, 20, 0.94) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f7f3ec !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 18px 40px rgba(20, 15, 12, 0.28), 0 0 0 1px rgba(176, 141, 87, 0.18) !important;
+  width: auto !important;
 }
 
 .Toastify__toast-body {
-  font-weight: 500 !important;
   padding: 0 !important;
-  font-size: 14px !important;
-  line-height: 1.3 !important;
   margin: 0 !important;
+  gap: 10px;
+}
+
+.Toastify__toast-icon {
+  width: 18px !important;
+  margin-right: 10px !important;
+}
+
+.Toastify__toast--success .Toastify__toast-icon svg {
+  fill: var(--gold) !important;
+}
+
+.Toastify__toast--error .Toastify__toast-icon svg {
+  fill: #e06a72 !important;
+}
+
+.Toastify__toast--info .Toastify__toast-icon svg,
+.Toastify__toast--default .Toastify__toast-icon svg {
+  fill: #f7f3ec !important;
+}
+
+.Toastify__toast--warning .Toastify__toast-icon svg {
+  fill: #e0b260 !important;
 }
 
 .Toastify__progress-bar {
-  background: rgba(255, 255, 255, 0.7);
+  display: none !important;
 }
 
-.Toastify__close-button {
-  width: 16px !important;
-  height: 16px !important;
-  opacity: 0.8 !important;
+@media (max-width: 768px) {
+  /* Над плавающей кнопкой корзины */
+  .Toastify__toast-container--bottom-center {
+    bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
 }
 
 /* ========================================
