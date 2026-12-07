@@ -381,7 +381,7 @@
 
 .preorderPrice {
   font-weight: 600;
-  color: #0f766e;
+  color: var(--accent);
 }
 
 .noPreorder {

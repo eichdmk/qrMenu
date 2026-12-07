@@ -84,8 +84,8 @@
 
 .paymentMethodBadge,
 .paymentTotal {
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(15, 118, 110, 0.02));
-  border: 1px solid rgba(15, 118, 110, 0.15);
+  background: linear-gradient(135deg, rgba(142, 27, 36, 0.08), rgba(142, 27, 36, 0.02));
+  border: 1px solid rgba(142, 27, 36, 0.15);
   border-radius: 14px;
   padding: 0.65rem 0.9rem;
   display: flex;

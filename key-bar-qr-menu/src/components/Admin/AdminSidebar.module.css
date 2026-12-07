@@ -47,7 +47,7 @@
 }
 
 .navButton.active {
-  background-color: rgba(255, 153, 0, 0.1);
+  background-color: var(--accent-soft);
   border-left-color: var(--primary);
   color: var(--primary);
   font-weight: 600;
@@ -172,7 +172,7 @@
   .navButton.active {
     border-left: none;
     border-bottom-color: var(--primary);
-    background-color: rgba(255, 153, 0, 0.1);
+    background-color: var(--accent-soft);
   }
 
   .icon {
