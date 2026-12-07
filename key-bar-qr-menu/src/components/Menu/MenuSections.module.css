@@ -1,0 +1,44 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-bottom: 120px;
+}
+
+.section {
+  scroll-margin-top: 160px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sectionCount {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 60px 20px;
+}
+
+@media (max-width: 768px) {
+  .sections {
+    gap: 36px;
+  }
+
+  .sectionTitle {
+    font-size: 1.35rem;
+    margin-bottom: 14px;
+  }
+}

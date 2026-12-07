@@ -25,13 +25,11 @@
   margin: 0 auto;
   position: relative;
   
-  /* Плавная прокрутка */
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   
-  /* Показываем тонкий скроллбар */
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) var(--bg-secondary);
+  /* Прячем скроллбар — лента листается свайпом/колёсиком */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   
   /* Градиентные тени для индикации прокрутки */
   background-image: 
@@ -46,22 +44,7 @@
 }
 
 .filterWrapper::-webkit-scrollbar {
-  height: 4px;
-}
-
-.filterWrapper::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-  border-radius: 2px;
-}
-
-.filterWrapper::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 2px;
-  transition: var(--transition);
-}
-
-.filterWrapper::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-light);
+  display: none;
 }
 
 /* Filter Button */

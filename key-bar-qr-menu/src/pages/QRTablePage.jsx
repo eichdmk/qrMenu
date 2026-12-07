@@ -1,29 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { useMenuPaginated } from "../hooks/useMenuPaginated";
+import { useMenuSections } from "../hooks/useMenuSections";
+import { useCategoryScrollSpy } from "../hooks/useCategoryScrollSpy";
+import MenuSections from "../components/Menu/MenuSections";
 import { createOrder } from "../api/orders";
 import { tablesAPI } from "../api/tables";
 import { toast } from "react-toastify";
 import { useCart } from "../contexts/CartContext";
-import MenuItemCard from "../components/Menu/MenuItemCard";
 import CategoryFilter from "../components/Menu/CategoryFilter";
 import QRCart from "../components/Cart/QRCart";
 import { formatPrice } from "../utils/format";
-import { useScrollToTop, useScrollToElementOnChange } from "../hooks/useScrollToTop";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 import styles from "./QRTablePage.module.css";
 
 function QRTablePage() {
   const { token } = useParams();
   const { clearCart } = useCart();
-  const { 
-    menuItems, 
-    categories, 
-    loading: menuLoading, 
-    loadingMore,
-    activeCategory,
-    setActiveCategory,
-    observerTarget
-  } = useMenuPaginated(20);
+  const { sections, loading: menuLoading } = useMenuSections();
+  const { activeId, scrollToSection } = useCategoryScrollSpy(
+    useMemo(() => sections.map((s) => s.id), [sections])
+  );
   const [table, setTable] = useState(null);
   const [tableLoading, setTableLoading] = useState(true);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -33,9 +29,6 @@ function QRTablePage() {
 
   useScrollToTop();
   
-  // Скроллим к началу меню при смене категории (с offset, чтобы было видно фильтр и первое блюдо)
-  useScrollToElementOnChange(activeCategory, "#menu-grid", "smooth", 200);
-
   useEffect(() => {
     const fetchTable = async () => {
       try {
@@ -173,32 +166,15 @@ function QRTablePage() {
         </div>
 
         <CategoryFilter
-          categories={categories}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
+          categories={sections}
+          activeCategory={activeId}
+          onCategoryChange={scrollToSection}
         />
-
-        <div className={styles.menuGrid} id="menu-grid">
-          {menuItems.map((item, index) => (
-            <div
-              key={item.id}
-              className={styles.menuItemWrapper}
-              style={{ animationDelay: `${Math.min(index, 10) * 0.1}s` }}
-            >
-              <MenuItemCard item={item} />
-            </div>
-          ))}
-          
-          {/* Sentinel element for infinite scroll */}
-          <div ref={observerTarget} style={{ height: '20px' }}></div>
-          
-          {loadingMore && (
-            <div className={styles.loadingMore}>
-              <div className={styles.spinner}></div>
-              <p>Загрузка...</p>
-            </div>
-          )}
-        </div>
+        <MenuSections
+          sections={sections}
+          gridClassName={styles.menuGrid}
+          itemClassName={styles.menuItemWrapper}
+        />
       </div>
 
       {/* QR Cart */}

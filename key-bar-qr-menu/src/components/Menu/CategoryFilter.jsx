@@ -1,58 +1,55 @@
 import { useEffect, useRef } from "react";
 import styles from "./CategoryFilter.module.css";
 
+/**
+ * Горизонтальная лента категорий. Клик не фильтрует меню,
+ * а прокручивает к секции категории (см. useCategoryScrollSpy).
+ */
 function CategoryFilter({ categories, activeCategory, onCategoryChange }) {
   const filterWrapperRef = useRef(null);
   const activeButtonRef = useRef(null);
 
-  // Прокручиваем горизонтальный скролл к активной кнопке
+  // Держим активную категорию в зоне видимости ленты
   useEffect(() => {
-    if (activeButtonRef.current && filterWrapperRef.current) {
-      const button = activeButtonRef.current;
-      const wrapper = filterWrapperRef.current;
-      
-      const buttonLeft = button.offsetLeft;
-      const buttonWidth = button.offsetWidth;
-      const wrapperWidth = wrapper.offsetWidth;
-      const scrollLeft = wrapper.scrollLeft;
-      
-      // Проверяем, видна ли кнопка
-      const isVisible = buttonLeft >= scrollLeft && 
-                       (buttonLeft + buttonWidth) <= (scrollLeft + wrapperWidth);
-      
-      if (!isVisible) {
-        // Прокручиваем так, чтобы кнопка была по центру или видна
-        const targetScroll = buttonLeft - (wrapperWidth / 2) + (buttonWidth / 2);
-        wrapper.scrollTo({
-          left: Math.max(0, targetScroll),
-          behavior: 'smooth'
-        });
-      }
+    const button = activeButtonRef.current;
+    const wrapper = filterWrapperRef.current;
+    if (!button || !wrapper) return;
+
+    const buttonLeft = button.offsetLeft;
+    const buttonRight = buttonLeft + button.offsetWidth;
+    const visibleLeft = wrapper.scrollLeft;
+    const visibleRight = visibleLeft + wrapper.clientWidth;
+
+    if (buttonLeft < visibleLeft + 16 || buttonRight > visibleRight - 16) {
+      wrapper.scrollTo({
+        left: Math.max(0, buttonLeft - wrapper.clientWidth / 2 + button.offsetWidth / 2),
+        behavior: "smooth",
+      });
     }
   }, [activeCategory]);
 
+  if (!categories.length) return null;
+
   return (
-    <div className={styles.filterContainer} id="category-filter">
+    <nav className={styles.filterContainer} id="category-filter" aria-label="Категории меню">
       <div className={styles.filterWrapper} ref={filterWrapperRef}>
-        <button
-          ref={activeCategory === "all" ? activeButtonRef : null}
-          className={`${styles.filterButton} ${activeCategory === "all" ? styles.active : ""}`}
-          onClick={() => onCategoryChange("all")}
-        >
-          <span className={styles.buttonText}>Все блюда</span>
-        </button>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            ref={activeCategory === category.id ? activeButtonRef : null}
-            className={`${styles.filterButton} ${activeCategory === category.id ? styles.active : ""}`}
-            onClick={() => onCategoryChange(category.id)}
-          >
-            <span className={styles.buttonText}>{category.name}</span>
-          </button>
-        ))}
+        {categories.map((category) => {
+          const isActive = activeCategory === category.id;
+          return (
+            <button
+              key={category.id}
+              type="button"
+              ref={isActive ? activeButtonRef : null}
+              className={`${styles.filterButton} ${isActive ? styles.active : ""}`}
+              aria-current={isActive ? "true" : undefined}
+              onClick={() => onCategoryChange(category.id)}
+            >
+              <span className={styles.buttonText}>{category.name}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </nav>
   );
 }
 
