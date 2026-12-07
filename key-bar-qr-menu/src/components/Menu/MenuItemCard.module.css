@@ -1,6 +1,8 @@
 /* Карточка блюда — премиальная */
 
 .card {
+  container-type: inline-size;
+  container-name: dish;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -133,6 +135,7 @@
 }
 
 .price {
+  min-width: 0;
   font-family: var(--font-display);
   font-size: 1.55rem;
   font-weight: 700;
@@ -143,6 +146,8 @@
 .addButton {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: 6px;
   padding: 10px 16px 10px 13px;
   border: none;
@@ -181,6 +186,20 @@
 .unavailable .name,
 .unavailable .price {
   color: var(--muted);
+}
+
+/* Узкая карточка (на любом экране) — только круглая «+», без текста */
+@container dish (max-width: 300px) {
+  .buttonText {
+    display: none;
+  }
+
+  .addButton {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 /* ---------- Мобильные: компактная карточка в 2 колонки ---------- */

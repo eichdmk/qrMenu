@@ -1,133 +1,181 @@
-/* 🏷️ STICKY ФИЛЬТР КАТЕГОРИЙ - МИНИМАЛИСТИЧНЫЙ */
+/* ===== Лента категорий — iOS liquid glass ===== */
 
 .filterContainer {
   position: sticky;
-  top: 80px;
+  top: 84px;
   z-index: 100;
   margin-bottom: 40px;
-  border-radius: 30px;
-  background: transparent;
+}
+
+/* Стеклянная капсула */
+.glass {
+  position: relative;
+  border-radius: 999px;
+  /* Почти прозрачное стекло: блюда под ним размываются, а не перекрываются */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16)),
+    rgba(247, 243, 236, 0.28);
+  backdrop-filter: blur(22px) saturate(1.8) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.06);
+  box-shadow:
+    /* блик по верхней кромке */
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    /* мягкое внутреннее свечение снизу — «толщина» стекла */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    /* тень, отрывающая стекло от фона */
+    0 10px 30px rgba(41, 28, 18, 0.12),
+    0 2px 6px rgba(41, 28, 18, 0.06);
+  isolation: isolate;
+}
+
+/* Преломление по краю: светлая каёмка-градиент как у стекла iOS */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.15) 35%,
+    rgba(255, 255, 255, 0.05) 60%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Глянцевый блик сверху */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 1;
 }
 
 .filterWrapper {
+  position: relative;
+  z-index: 3;
   display: flex;
-  gap: 10px;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  padding: 8px;
-  background: rgba(255, 252, 246, 0.86);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  gap: 2px;
+  padding: 6px;
   overflow-x: auto;
   overflow-y: hidden;
-  max-width: 100%;
-  margin: 0 auto;
-  position: relative;
-  
+  border-radius: 999px;
   -webkit-overflow-scrolling: touch;
-  
-  /* Прячем скроллбар — лента листается свайпом/колёсиком */
   scrollbar-width: none;
   -ms-overflow-style: none;
-  
+  /* Пункты мягко исчезают у краёв при прокрутке */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
 
 .filterWrapper::-webkit-scrollbar {
   display: none;
 }
 
-/* Filter Button */
+/* Стеклянная линза под выбранной категорией */
+.lens {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(176, 141, 87, 0.18),
+    0 0 0 0.5px rgba(41, 28, 18, 0.08),
+    0 4px 14px rgba(41, 28, 18, 0.14),
+    0 1px 3px rgba(41, 28, 18, 0.08);
+  transition:
+    transform 480ms cubic-bezier(0.34, 1.36, 0.5, 1),
+    width 480ms cubic-bezier(0.34, 1.36, 0.5, 1),
+    scale 260ms ease;
+  will-change: transform, width;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* На переезде линза чуть сплющивается — как капля */
+.lensStretch {
+  scale: 1.06 0.9;
+}
+
 .filterButton {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.01em;
-  transition: color 200ms ease, background 250ms ease, border-color 250ms ease;
-  cursor: pointer;
-  white-space: nowrap;
   flex-shrink: 0;
-  position: relative;
+  padding: 10px 18px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: rgba(28, 23, 20, 0.62);
+  font: 600 0.9rem var(--font-body);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 250ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .filterButton:hover {
   color: var(--text);
-  background: var(--gold-soft);
 }
 
 .filterButton.active {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+  color: var(--accent);
 }
 
-.buttonIcon {
-  font-size: 1rem;
+.filterButton:active {
+  transform: scale(0.97);
 }
 
 .buttonText {
   font-weight: 600;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .filterContainer {
-    top: 70px;
-    /* padding: 12px 0; */
-    margin-bottom: 30px;
-  }
-  
-  .filterWrapper {
-    padding: 10px 16px;
-    gap: 8px;
-    max-width: calc(100vw - 30px);
-    border-radius: 30px;
-  }
-  
-  .filterButton {
-    padding: 9px 16px;
-    font-size: 0.9rem;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  
-  .buttonIcon {
-    font-size: 1rem;
+/* Без поддержки backdrop-filter — плотнее, чтобы текст читался */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(255, 252, 246, 0.96);
   }
 }
 
-@media (max-width: 480px) {
-  /* .filterContainer {
-    padding: 10px 0;
-  } */
-  
+@media (max-width: 768px) {
+  .filterContainer {
+    top: 76px;
+    margin: 0 -4px 28px;
+  }
+
   .filterWrapper {
-    padding: 8px 12px;
-    gap: 6px;
-    max-width: calc(100vw - 20px);
+    padding: 5px;
   }
-  
+
+  .lens {
+    top: 5px;
+    bottom: 5px;
+  }
+
   .filterButton {
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    gap: 5px;
+    padding: 9px 15px;
+    font-size: 0.86rem;
   }
-  
-  .buttonIcon {
-    font-size: 0.95rem;
-  }
-  
-  .buttonText {
-    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    transition: none;
   }
 }

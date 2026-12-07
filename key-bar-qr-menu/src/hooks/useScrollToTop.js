@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 /**
- * Хук для автоматического скролла наверх при загрузке страницы
+ * Хук: при открытии страницы сразу оказываемся наверху.
+ * Мгновенно и до отрисовки (useLayoutEffect) — иначе страница
+ * сначала показывается на старой позиции прокрутки и «едет» вверх.
  * @param {boolean} enabled - Включить ли скролл наверх (по умолчанию true)
- * @param {string} behavior - Поведение скролла: 'smooth' или 'instant' (по умолчанию 'smooth')
+ * @param {string} behavior - 'instant' (по умолчанию) или 'smooth'
  */
-export const useScrollToTop = (enabled = true, behavior = 'smooth') => {
-  useEffect(() => {
+export const useScrollToTop = (enabled = true, behavior = 'instant') => {
+  useLayoutEffect(() => {
     if (enabled) {
-      window.scrollTo({ top: 0, behavior });
+      window.scrollTo({ top: 0, left: 0, behavior });
     }
   }, [enabled, behavior]);
 };
